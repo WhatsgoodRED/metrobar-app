@@ -3985,7 +3985,7 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
     </div>
     <h1 class="sr-only" id="scrName">MetroBar</h1>
     <div class="hright">
-      <div class="readout"><span class="ro-k">bar <b id="barNo">1</b>/<b id="barTot">4</b></span> · <span class="ro-k ro-bpm" id="roBpm" role="button" tabindex="0" title="Change the tempo"><b id="bpmOut">145</b> BPM</span> · <span id="state">stopped</span></div>
+      <div class="readout"><span class="ro-k">bar <b id="barNo">1</b>/<b id="barTot">4</b></span> · <span class="ro-k ro-bpm" id="roBpm" role="button" tabindex="0" title="Change the tempo"><b id="bpmOut">100</b> BPM</span> · <span id="state">stopped</span></div>
       <div class="hbtns"><button class="ibtn hd-i" id="infoBtn" aria-haspopup="dialog" aria-label="How MetroBar works" title="How MetroBar works"><svg class="ic ic-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/></svg></button><button type="button" class="smt smt-hd" id="hdDay" data-dn role="switch" aria-label="Night mode" aria-checked="false" title="Night mode"><i class="smt-st"></i><i class="smt-cl"></i><i class="smt-k"></i></button></div>
     </div>
   </header>
@@ -4032,13 +4032,13 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
         <p>Load an acapella or vocal stem (load the beat first so the BPM and offset match). MetroBar finds every syllable, puts it on the grid, names each bar's flow and shows how early or late the voice is.</p>
         <p>Paste the lyrics to see the words under the dots, then <b>Use as bars</b> to cut them the way they are rapped.</p></section>
     </div>
-    <details class="studio" id="studio"><summary>Studio timings at <b id="stBpm">145</b> BPM</summary>
+    <details class="studio" id="studio"><summary>Studio timings at <b id="stBpm">100</b> BPM</summary>
       <p class="note">Delay and reverb times locked to the tempo, for when you mix your vocal over the beat. Dotted = 1.5 times the note, triplet = 2/3.</p>
       <div class="st-wrap"><table class="st" id="stNotes"></table></div>
       <h3>Reverb that ends on the beat</h3>
       <div class="st-wrap"><table class="st" id="stVerb"></table></div>
       <h3>Move to another tempo</h3>
-      <p class="row" style="gap:6px"><label class="field">New BPM <input id="stTo" class="num-in" type="number" min="40" max="300" value="145" style="width:70px"></label><span class="det" id="stMatch"></span></p>
+      <p class="row" style="gap:6px"><label class="field">New BPM <input id="stTo" class="num-in" type="number" min="40" max="300" value="100" style="width:70px"></label><span class="det" id="stMatch"></span></p>
       <p class="note" id="stStyles"></p>
       <button class="btn" id="stCsv">Download as CSV</button>
     </details>
@@ -4099,7 +4099,7 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
         </span>
         <div class="tempo t-bpm">
           <button id="minus" aria-label="Slower">−</button>
-          <input id="bpm" type="number" min="60" max="200" value="145" aria-label="BPM">
+          <input id="bpm" type="number" min="60" max="200" value="100" aria-label="BPM">
           <button id="plus" aria-label="Faster">+</button>
         </div>
         <div class="t-msg" id="tMsg" aria-live="polite">
@@ -4182,10 +4182,6 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
         <div class="sl"><span class="sl-l">Volume</span><input id="beatVol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Beat volume"></div>
         <div class="sl"><span class="sl-l">Offset (s)</span><span class="stp" data-step="0.01"><button type="button" aria-label="Offset earlier">−</button><input id="beatOffset" type="number" step="0.01" value="0" aria-label="Beat offset in seconds"><button type="button" aria-label="Offset later">+</button></span></div>
       </div>
-      <div class="mod" title="Song shape for the bar map: sections, bar counts, meter and a drill per section. Off = the empty 4-bar loop.">
-        <span class="mod-label">Template</span>
-        <select id="tpl" class="sel" aria-label="Template"><option value="">None (4-bar loop)</option></select>
-      </div>
       <div class="mod fill">
         <span class="mod-label">Tiles</span>
         <div class="row-in"><button class="cbtn ghost" id="clear" type="button">Clear tiles</button><label class="sl"><span class="sl-l">Accent</span><input id="accent" type="color" value="#af0000" aria-label="Accent colour"></label></div>
@@ -4234,10 +4230,6 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
       <button class="cbtn pri" id="practiceBtn">Practice</button>
       <span class="commit-sep"></span>
       <button class="cbtn ghost" id="exampleBtn" title="Load four example bars">Example</button>
-      <details class="fit-more"><summary class="cbtn ghost">More</summary><div class="fit-more-in">
-      <button class="cbtn ghost" id="tplWrite" title="Put the template's lyric skeleton (section headings plus example bars) in the box">Lyric template</button>
-      <button class="cbtn ghost" id="tplPlace" title="Keep your bars and put the template's section headings between them, by bar count">Place my lyrics</button>
-      </div></details>
       <span class="det" id="tplMsg" role="status"></span>
     </div>
     </div>
@@ -6955,7 +6947,7 @@ function applyTemplate(id, setTempo) {
   if (practice) exitPractice();
   setSections(t ? t.sections : EMPTY_SECTIONS);
   if (t && setTempo && t.bpm) setBpm(t.bpm);
-  store.set('metrobar.tpl', tplId); $('tpl').value = tplId;
+  store.set('metrobar.tpl', tplId);
   applyPm();
 }
 function secOf(b) { return SECTIONS[barSection[((b < 0 ? 0 : b) % barSection.length)]]; }
@@ -7178,8 +7170,8 @@ function showBar(barIdx, tp) {
 // ---- audio: lookahead scheduler on Web Audio time (25 ms interval, 120 ms lookahead)
 let landTimes = [], tapOffs = [];
 let ctx = null, running = false, timer = null, nextTime = 0, nextSec = 0, step = 0, bar = 0, queue = [], raf = 0;
-let lastBar = -2, playedBars = 0, nativeBpm = 145, trainerOn = false, trainerTarget = 145, curBpm = 145, rateDirty = false;
-function bpm() { return Math.min(200, Math.max(60, +$('bpm').value || 145)); }
+let lastBar = -2, playedBars = 0, nativeBpm = 100, trainerOn = false, trainerTarget = 100, curBpm = 100, rateDirty = false;
+function bpm() { return Math.min(200, Math.max(60, +$('bpm').value || 100)); }   // default 100 BPM (Bennie 2026-12-05)
 let speed = 1, stretched = { sp: 1, buf: null }, stretchJob = 0;   // Speed control (tempo change); stretched = pitch-kept copy of the beat
 function tempoNow() { return trainerOn ? curBpm : bpm() * speed; }
 function click(t, freq, amp, dur) {
@@ -8161,8 +8153,7 @@ $('pmPreset').addEventListener('change', () => { const [g, c] = $('pmPreset').va
 { const pm = store.get('metrobar.pm', null); if (pm) { if (pm.beats) $('beats').value = /^\d$/.test(pm.beats) ? pm.beats + '/4' : pm.beats; if (!$('beats').value) $('beats').value = '4/4'; if (pm.subdiv) $('subdiv').value = pm.subdiv; $('pmOn').checked = !!pm.on; if (pm.grid) $('pmGrid').value = pm.grid; if (pm.cell) $('pmCell').value = pm.cell; $('pmSolo').checked = !!pm.solo; }
 }
 // ---- templates: song shape for the map, a lyric skeleton on request, or your own bars placed into the shape
-tplFill($('tpl'), 'None (4-bar loop)'); $('tpl').addEventListener('focus', () => tplFill($('tpl'), 'None (4-bar loop)'));
-$('tpl').addEventListener('change', () => applyTemplate($('tpl').value, true));
+// (Bennie 2026-12-05: the Template picker and its Lyric template / Place my lyrics buttons are gone; the map is always the plain 4-bar loop)
 let undoLyrics = null;
 function lyricsChanged(next, msg) {
   editSrc = null; editNew = null; undoLyrics = $('lyrics').value; $('lyrics').value = next; runFit();
@@ -8194,13 +8185,6 @@ function placeInTemplate(text, t) {
   if (b < bars.length) { out.push('# Extra bars (after the template ends)'); out.push(...bars.slice(b)); }
   return { text: out.join('\n'), used: Math.min(b, bars.length), need: t.sections.reduce((a, x) => a + x.bars, 0), extra: bars.length - b };
 }
-$('tplWrite').addEventListener('click', () => { const t = tplGet(tplId); if (!t) { $('tplMsg').textContent = 'Pick a Template above first (next to Grid).'; $('tpl').focus(); return; } if (t) lyricsChanged(t.lyrics, `Lyric template for ${t.name.split(' (')[0]}: write under each heading.`); });
-$('tplPlace').addEventListener('click', () => {
-  const t = tplGet(tplId); if (!t) { $('tplMsg').textContent = 'Pick a Template above first (next to Grid).'; $('tpl').focus(); return; }
-  if (!$('lyrics').value.trim()) { $('tplMsg').textContent = 'Type or paste your bars first (one line per bar), then press Place my lyrics.'; return; }
-  const r = placeInTemplate($('lyrics').value, t);
-  lyricsChanged(r.text, `Placed ${r.used} bar${r.used === 1 ? '' : 's'} into ${t.name.split(' (')[0]} (it has ${r.need})${r.extra ? `, ${r.extra} left over at the end` : ''}.`);
-});
 // ---- restore saved state
 (function restore() {
   const s = store.get('metrobar.song', null);
@@ -8213,7 +8197,7 @@ $('tplPlace').addEventListener('click', () => {
   { const cs = LIB.song(); $('lyrics').value = cs ? cs.text : ''; $('lyrics').readOnly = !!(cs && cs.locked); }   // the song you're on (one library)
   roll($('bpmOut'), bpm());
   if ($('lyrics').value.trim()) runFit();
-  applyTemplate(store.get('metrobar.tpl', ''), false);
+  applyTemplate('', false);   // no templates any more: a saved one is cleared
 })();
 
 // ---- PWA (needs http(s): file:// cannot register a service worker)
