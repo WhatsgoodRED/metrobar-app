@@ -534,13 +534,6 @@ dialog.info::backdrop { background: rgb(0 0 0 / .6); }
 .info-beat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 18px 0; padding: 12px 14px; background: var(--panel); border-radius: 8px; }
 .info-keys { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 18px 0; font-size: .85rem; color: var(--muted); }
 .info kbd { font-family: var(--mono); font-size: .75rem; color: var(--fg); background: var(--cell); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
-.shout { position: relative; margin: 16px 18px 0; padding: 18px 20px 16px; background: #111413; color: #e9ece8; border-radius: 10px; border-left: 6px solid var(--accent); overflow: hidden; }
-.shout::after { content: "\201D"; position: absolute; right: 14px; top: -6px; font-family: var(--display); font-size: 9rem; line-height: 1; color: var(--accent); opacity: .35; pointer-events: none; }
-.shout .k { margin: 0 0 4px; font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #8e9893; }
-.shout h3 { margin: 0 0 8px; font-family: var(--display); font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1; letter-spacing: .02em; text-transform: uppercase; }
-.shout h3 b { color: var(--accent); filter: brightness(1.35); white-space: nowrap; }
-.shout p { position: relative; margin: 0 0 8px; font-size: .92rem; line-height: 1.5; max-width: 56ch; }
-.shout a { color: #e9ece8; font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--accent); }
 .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; padding: 16px 18px 18px; }
 .info-grid section { background: var(--panel); border-radius: 8px; padding: 12px 14px; }
 .info-grid h3 { margin: 0 0 6px; font-size: .78rem; font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
@@ -4006,13 +3999,6 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
       <button class="btn" id="infoUse" hidden>Use</button><button class="btn" id="infoHalf" hidden title="Detected tempo is double: use half">½</button><button class="btn" id="infoDbl" hidden title="Detected tempo is half: use double">×2</button>
     </div>
     <div class="info-keys"><span><kbd>Space</kbd> start / stop</span><span><kbd>T</kbd> tap tempo</span><span><kbd>Esc</kbd> stop practice</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd> search</span><span><kbd>?</kbd> all shortcuts</span></div>
-    <aside class="shout" aria-labelledby="shoutTitle">
-      <p class="k">Thank you</p>
-      <h3 id="shoutTitle">Big shout out to <b>Mazbou Q</b></h3>
-      <p>MetroBar started with Mazbou Q. His flow breakdowns, the dots, brackets and counting that let you see a verse instead of only hearing it, are what inspired this whole app.</p>
-      <p>Thank you, Mazbou Q, for showing so many of us how flow really works.</p>
-      <p><a href="https://www.mazbouq.com" target="_blank" rel="noopener">Learn from the source at mazbouq.com</a></p>
-    </aside>
     <div class="info-grid">
       <section><h3>Beat &amp; tempo</h3>
         <p>Load a beat (mp3 or wav). MetroBar detects the BPM and the first beat. Press <b>Use</b> to take the BPM, or <b>½</b> / <b>×2</b> if it found half or double time.</p>
@@ -9640,8 +9626,8 @@ registerProcessor('fp-cap', FpCap);`;
   }
   let knRe = 0;
   function knobSet(v) {
-    v = Math.round(Math.max(50, Math.min(200, v))); if (v === knVal()) return;
-    if (beatMode()) { if (!LP) loopInit(); S.ft = v; anchor(LP.s); loopAt(LP.s, LP.n); wvDraw();   /* the loop keeps its start and its bar count; the bars get longer or shorter */ if (playing && run) { clearTimeout(knRe); knRe = setTimeout(() => { if (playing && run) play(false); }, 350); } } else { S.bpm = v; save(); }
+    v = Math.round(Math.max(60, Math.min(200, v))); if (v === knVal()) return;   // 60-200, the main BPM's range
+    if (beatMode()) { if (!LP) loopInit(); S.ft = v; anchor(LP.s); loopAt(LP.s, LP.n); wvDraw();   /* the loop keeps its start and its bar count; the bars get longer or shorter */ if (playing && run) { clearTimeout(knRe); knRe = setTimeout(() => { if (playing && run) play(false); }, 350); } } else { S.bpm = v; save(); if (typeof setBpm === 'function') setBpm(v); }   // Bennie 2026-12-05: the Practice tempo is MetroBar's tempo (top right, metronome, Fit)
     knobShow(beatMode() ? Math.round(beatTempo()) : v, beatMode());
   }
   let kd = null;
@@ -9656,12 +9642,12 @@ registerProcessor('fp-cap', FpCap);`;
   KN.addEventListener('keydown', e => {
     if (e.target !== KN) return;
     const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
-    if (d) { e.preventDefault(); knobSet(knVal() + d); } else if (e.key === 'Home') { e.preventDefault(); knobSet(50); } else if (e.key === 'End') { e.preventDefault(); knobSet(200); }
+    if (d) { e.preventDefault(); knobSet(knVal() + d); } else if (e.key === 'Home') { e.preventDefault(); knobSet(60); } else if (e.key === 'End') { e.preventDefault(); knobSet(200); }
     else if (e.key === 'Enter') { e.preventDefault(); knobType(); }
   });
   function knobType() {
     if (KN.querySelector('.fp-kin')) return;
-    const i = document.createElement('input'); i.className = 'fp-kin'; i.type = 'text'; i.inputMode = 'numeric'; i.value = knVal(); i.setAttribute('aria-label', 'Tempo in BPM (50 to 200)');
+    const i = document.createElement('input'); i.className = 'fp-kin'; i.type = 'text'; i.inputMode = 'numeric'; i.value = knVal(); i.setAttribute('aria-label', 'Tempo in BPM (60 to 200)');
     let done = false;
     const fin = ok => { if (done) return; done = true; const v = parseInt(i.value, 10); i.remove(); if (ok && v) knobSet(v); KN.focus(); };
     i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') { e.preventDefault(); fin(false); } });
@@ -9669,6 +9655,10 @@ registerProcessor('fp-cap', FpCap);`;
     KN.append(i); i.focus(); i.select();
   }
   $f('fpBpm').addEventListener('click', knobType);
+  // and the other way: a BPM set anywhere else (− / +, Tap, Mic, a loaded beat) is the Practice tempo too (Bennie 2026-12-05)
+  { const prevHook = window.mbBpmChanged;
+    window.mbBpmChanged = () => { if (prevHook) prevHook(); const v = bpm(); if (S.bpm === v) return; S.bpm = v; save(); if (!beatMode()) knobShow(v, false); };
+    S.bpm = bpm(); }   // start in step with the main BPM (saved with the bar on the next change)
   const shift = d => { if (!S.hits.length) return; const a = S.hits.map(s => s + d); if (a[0] < -PK || a[a.length - 1] >= G()) return; setHits(a); };
   $f('fpEarly').addEventListener('click', () => shift(-1)); $f('fpLate').addEventListener('click', () => shift(1));
   // even start: the syllables from beat 1, one per 8th (16ths when they don't fit), the last stressed one pulled to the last beat
