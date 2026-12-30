@@ -535,13 +535,6 @@ dialog.info::backdrop { background: rgb(0 0 0 / .6); }
 .info-beat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 18px 0; padding: 12px 14px; background: var(--panel); border-radius: 8px; }
 .info-keys { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 18px 0; font-size: .85rem; color: var(--muted); }
 .info kbd { font-family: var(--mono); font-size: .75rem; color: var(--fg); background: var(--cell); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
-.shout { position: relative; margin: 16px 18px 0; padding: 18px 20px 16px; background: #111413; color: #e9ece8; border-radius: 10px; border-left: 6px solid var(--accent); overflow: hidden; }
-.shout::after { content: "\201D"; position: absolute; right: 14px; top: -6px; font-family: var(--display); font-size: 9rem; line-height: 1; color: var(--accent); opacity: .35; pointer-events: none; }
-.shout .k { margin: 0 0 4px; font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #8e9893; }
-.shout h3 { margin: 0 0 8px; font-family: var(--display); font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1; letter-spacing: .02em; text-transform: uppercase; }
-.shout h3 b { color: var(--accent); filter: brightness(1.35); white-space: nowrap; }
-.shout p { position: relative; margin: 0 0 8px; font-size: .92rem; line-height: 1.5; max-width: 56ch; }
-.shout a { color: #e9ece8; font-weight: 600; text-underline-offset: 3px; text-decoration-color: var(--accent); }
 .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; padding: 16px 18px 18px; }
 .info-grid section { background: var(--panel); border-radius: 8px; padding: 12px 14px; }
 .info-grid h3 { margin: 0 0 6px; font-size: .78rem; font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
@@ -996,32 +989,12 @@ li.on .tx { color: var(--muted); background-size: 100% 1.5px; }
 .rb-ov .rb-n { position: absolute; right: -2.9em; width: 2.4em; text-align: right; font-family: system-ui, sans-serif; font-size: 11px; color: color-mix(in srgb, var(--rb-fg) 55%, transparent); }
 .rb-ed.nosyl .rb-n { display: none; }
 /* the highlight: paint only, never anything that changes the width of a word */
-/* 12 hues x 3 shades (--d 0-2 from BOOK_PAL): shade steps darker on light pages, lighter on dark ones.
-   A rhyme word = a light wash of its colour with a solid line of the full colour under it; the letters stay ink (drawn by the
-   textarea), so a full page of rhymes still reads as text. Idea from how RhymeFlux marks a rhyme family; own code and colours. */
-.rb-w { --c: hsl(var(--h) var(--rb-cs, 88%) calc(var(--rb-cl, 43%) + var(--d, 0) * var(--rb-cdl, -6%))); --t: color-mix(in srgb, var(--c) var(--rb-ta, 34%), transparent); }
-.rb-ov .rb-w, .zn-lyr .rb-w { background: var(--t); border-radius: 4px 4px 1px 1px; box-shadow: -2px 0 0 var(--t), 2px 0 0 var(--t), inset 0 -3px 0 var(--c); transition: opacity .18s ease-out; }
-.rb-ed[data-rbtheme="night"], .rb-ed[data-rbtheme="studio"], .rb-ed[data-rbtheme="chalk"], .rb-ed[data-rbtheme="dark"], #viewBook.rb-dark .rb-fams { --rb-cs: 88%; --rb-cl: 62%; --rb-cdl: 6%; --rb-ta: 42%; }
-.rb-ed[data-rbtheme="night"] .rb-w, .rb-ed[data-rbtheme="studio"] .rb-w, .rb-ed[data-rbtheme="chalk"] .rb-w, .rb-ed[data-rbtheme="dark"] .rb-w { box-shadow: -2px 0 0 var(--t), 2px 0 0 var(--t), inset 0 -3px 0 var(--c), 0 6px 12px -6px color-mix(in srgb, var(--c) 70%, transparent); }
+/* --h = one of the 12 colours of BOOK_PAL (bookPaint). One style everywhere: a light tint behind the word, a thin line in the full colour under it. */
+.rb-w { --c: var(--h); --t: color-mix(in srgb, var(--c) var(--rb-ta, 20%), transparent); --e: color-mix(in srgb, var(--c) 15%, transparent); }
+.rb-ov .rb-w, .zn-lyr .rb-w { background: var(--t); border-radius: 2px; box-shadow: inset 0 -2px 0 var(--c), 1px 0 0 var(--e), -1px 0 0 var(--e); transition: opacity .18s ease-out; }
 /* spotlight: one rhyme sound lit (caret in it, or pinned in the Rhyme map), the rest step back */
-/* Bar Book highlight switches (RB.hlSt / RB.hlRh, rbSylMarks): paint only, nothing that changes the size of the letters */
-/* Stress (Bennie 2026-11-19): a black line with a small gap under the letters (dark page themes: the page ink) */
-:is(.rb-ov, .be-mir) .rb-s.st { text-decoration: underline 2.5px var(--rb-stc, #000); text-underline-offset: 7px; text-decoration-skip-ink: none; }
-.rb-ed:is([data-rbtheme="night"], [data-rbtheme="studio"], [data-rbtheme="chalk"], [data-rbtheme="dark"]) { --rb-stc: var(--rb-fg); }
-:is(.rb-ov, .be-mir) .rb-s.rh { box-shadow: inset 0 -2px 0 var(--rc); }
-:is(.rb-ov, .be-mir) .rb-s.rh.st { box-shadow: inset 0 -2px 0 var(--rc); }
-:is(.rb-ov, .be-mir) .rb-s.mu { outline: 1px dashed var(--rc, var(--muted)); outline-offset: 0; border-radius: 3px; }
-/* Vowels switch (RB.hlVw, Bennie 2026-11-19): only the vowel letters of a stressed syllable whose vowel sound comes back within
-   2 bars, one fixed colour per vowel sound (--vh), a solid block with a bar on TOP, so it never reads as the rhyme tint (light
-   whole word + line under it) or the stress line (blue, under). All three stack. */
-:is(.rb-ov, .be-mir) .rb-s.vw { --vc: hsl(var(--vh, 0) 90% var(--rb-vl, 50%)); background: color-mix(in srgb, var(--vc) var(--rb-va, 38%), transparent); box-shadow: inset 0 4px 0 var(--vc); border-radius: 3px; }
-:is(.rb-ov, .be-mir) .rb-s.vw.st { box-shadow: inset 0 4px 0 var(--vc); }
-.rb-ed:is([data-rbtheme="night"], [data-rbtheme="studio"], [data-rbtheme="chalk"], [data-rbtheme="dark"]) { --rb-vl: 62%; --rb-va: 44%; }
-.vw-a { --vh: 2; } .vw-ar { --vh: 18; } .vw-eh { --vh: 34; } .vw-air { --vh: 48; } .vw-ih { --vh: 62; } .vw-eer { --vh: 80; }
-.vw-ee { --vh: 98; } .vw-er { --vh: 122; } .vw-ay { --vh: 146; } .vw-uh { --vh: 168; } .vw-u { --vh: 186; } .vw-oo { --vh: 204; }
-.vw-oh { --vh: 222; } .vw-or { --vh: 240; } .vw-aw { --vh: 258; } .vw-ow { --vh: 280; } .vw-eye { --vh: 304; } .vw-oy { --vh: 330; }
 .rb-ov.rb-foc .rb-w:not(.lit) { opacity: .3; }
-.rb-ov.rb-foc .rb-w.lit { --rb-ta: 52%; }
+.rb-ov.rb-foc .rb-w.lit { --rb-ta: 36%; }
 .rb-ov.rb-foc .rb-k.on:not(.lit) { opacity: .35; }
 .rb-ed.nohi .rb-w { background: none; box-shadow: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .rb-ov .rb-w { transition: none; } }
@@ -1055,7 +1028,7 @@ li.on .tx { color: var(--muted); background-size: 100% 1.5px; }
 .rb-ov .rb-n { right: -2.3em; font-family: var(--mono); }
 .rb-ov .rb-k { position: absolute; right: -4.4em; width: 1.7em; height: 1.7em; line-height: 1.7em; margin-top: calc((var(--lh) * 1.45 - 1.7em) / 2); text-align: center; font-family: var(--mono); font-size: 11px; font-weight: 700; border-radius: 5px; color: color-mix(in srgb, var(--rb-fg) 55%, transparent); transition: opacity .18s ease-out; }
 /* the letter of a line that ends on a rhyme wears that rhyme's colour, so the scheme column reads at a glance */
-.rb-ov .rb-k.on { --c: hsl(var(--h) var(--rb-cs, 82%) calc(var(--rb-cl, 43%) + var(--d, 0) * var(--rb-cdl, -6%))); background: color-mix(in srgb, var(--c) 18%, transparent); color: color-mix(in srgb, var(--c) 70%, var(--rb-fg)); }
+.rb-ov .rb-k.on { --c: var(--h); background: color-mix(in srgb, var(--c) 18%, transparent); color: color-mix(in srgb, var(--c) 70%, var(--rb-fg)); }
 .rb-ed.nohi .rb-k.on { background: none; color: color-mix(in srgb, var(--rb-fg) 55%, transparent); }
 /* Rhyme map: the page's rhyme sounds, one row per colour */
 .rb-fams { display: grid; gap: 4px; }
@@ -1784,10 +1757,9 @@ body.book .be-meta .rb-stat { margin: 0; font: inherit; color: inherit; }
 .be-in::placeholder { color: color-mix(in srgb, var(--rb-fg) 36%, transparent); -webkit-text-fill-color: color-mix(in srgb, var(--rb-fg) 36%, transparent); }
 .be-in::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
 .be-in[readonly] { cursor: default; }
-.be-mir .rb-w { background: var(--t); border-radius: 6px; box-shadow: -3px 0 0 var(--t), 3px 0 0 var(--t), inset 0 -3px 0 var(--c); transition: opacity .18s ease-out; }
-.rb-ed[data-rbtheme="night"] .be-mir .rb-w, .rb-ed[data-rbtheme="studio"] .be-mir .rb-w, .rb-ed[data-rbtheme="chalk"] .be-mir .rb-w, .rb-ed[data-rbtheme="dark"] .be-mir .rb-w { box-shadow: -3px 0 0 var(--t), 3px 0 0 var(--t), inset 0 -3px 0 var(--c), 0 6px 14px -6px color-mix(in srgb, var(--c) 75%, transparent); }
+.be-mir .rb-w { background: var(--t); border-radius: 2px; box-shadow: inset 0 -2px 0 var(--c), 1px 0 0 var(--e), -1px 0 0 var(--e); transition: opacity .18s ease-out; }
 .be-rows.be-foc .be-mir .rb-w:not(.lit) { opacity: .3; }
-.be-rows.be-foc .be-mir .rb-w.lit { --rb-ta: 52%; }
+.be-rows.be-foc .be-mir .rb-w.lit { --rb-ta: 36%; }
 .rb-ed.nohi .be-mir .rb-w { background: none; box-shadow: none; opacity: 1; }
 .be-mir .be-ad { color: color-mix(in srgb, var(--rb-fg) 52%, transparent); font-style: italic; }
 .be-side { grid-column: 2; grid-row: 1 / span 2; display: grid; justify-items: center; align-content: start; gap: 2px; padding-top: 3px; }
@@ -2769,7 +2741,6 @@ html.bb .be-in::placeholder { color: #5d646b; -webkit-text-fill-color: #5d646b; 
 html.bb .be-row.gh .be-in::placeholder { color: transparent; -webkit-text-fill-color: transparent; }
 html.bb .be-gt { position: absolute; left: 4px; top: 0; padding: 0; border: 0; background: none; color: #6fb7e6; font: italic 400 1em/1.55 Georgia, "Iowan Old Style", serif; cursor: pointer; white-space: nowrap; }
 html.bb .be-gt:hover { color: #a5d6f5; }
-html.bb .be-mir .rb-w { border-radius: 5px; box-shadow: -3px 0 0 var(--t), 3px 0 0 var(--t), inset 0 -3px 0 var(--c); }
 html.bb .be-meter { grid-column: 2; grid-row: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; margin: 12px 4px 0; max-width: 100%; }
 html.bb .be-meter i { width: auto; height: 6px; border-radius: 3px; background: #17191c; }
 html.bb .be-meter i.on { background: #4b5158; }
@@ -3486,43 +3457,6 @@ html.bb.bb-mb #beRecent button[aria-current="true"], html.bb.bb-mb .bs-lib #rbLi
 html.bb.bb-mb #beRecent button[aria-current="true"] *, html.bb.bb-mb .bs-lib #rbList button[aria-current="true"] * { color: inherit !important; }
 html.bb.bb-mb #beRecent button[aria-current="true"] small, html.bb.bb-mb #beRecent button[aria-current="true"] em { opacity: .82; }
 html.bb.bb-mb #beRecent button[aria-current="true"] .be-cov { box-shadow: 0 0 0 2px #fff !important; }
-/* High-Light menu (Bennie 2026-11-19, after the liquid-morph floating menu he sent; rebuilt in plain CSS/JS in MetroBar red):
-   High-Light opens a red panel that grows out of the button, a darker red circle rises from the bottom, and Stress / Rhyme /
-   Vowel roll in letter by letter on hover. Each is an on/off switch (same state as the strip). Outside click or Esc closes. */
-.hlm { position: fixed; z-index: 120; width: 220px; padding: 14px 14px 12px; border-radius: 26px; overflow: hidden; color: #fff;
-  background: var(--accent); box-shadow: 0 18px 44px -12px color-mix(in srgb, var(--accent) 70%, #000), 0 0 0 1px #0002;
-  transform-origin: var(--hlm-ox, 50%) 0; clip-path: inset(0 calc(100% - var(--hlm-bw, 140px)) calc(100% - 40px) 0 round 99px);
-  opacity: 0; pointer-events: none; transition: clip-path .7s cubic-bezier(.22, 1, .36, 1), opacity .2s ease; }
-.hlm.right { clip-path: inset(0 0 calc(100% - 40px) calc(100% - var(--hlm-bw, 140px)) round 99px); }
-.hlm.open { opacity: 1; pointer-events: auto; clip-path: inset(0 0 0 0 round 26px); }
-.hlm { background: color-mix(in srgb, var(--accent) 14%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.8) brightness(1.04); backdrop-filter: blur(10px) saturate(1.8) brightness(1.04);
-  box-shadow: inset 0 1px 0 #ffffff59, inset 0 0 0 1px #ffffff2e, inset 0 -10px 24px -14px #0006, 0 18px 44px -12px color-mix(in srgb, var(--accent) 60%, #000); }
-.hlm-gl, .hlm-pool { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: inherit; }
-.hlm-pool { background: radial-gradient(60% 45% at 30% 20%, #ffffff40, transparent 70%), radial-gradient(70% 60% at 80% 90%, color-mix(in srgb, var(--accent) 60%, #000) 0%, transparent 70%),
-  radial-gradient(50% 40% at 70% 40%, #ffffff26, transparent 70%); background-size: 160% 160%; animation: hlmPool 9s ease-in-out infinite alternate; }
-.hlm.hlm-has-gl .hlm-pool { display: none; }
-@keyframes hlmPool { to { background-position: 100% 60%, 0 30%, 40% 100%; } }
-.hlm::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(170deg, #ffffff40 0%, #ffffff0d 28%, transparent 45%); }
-.hlm > :not(.hlm-gl):not(.hlm-pool) { position: relative; z-index: 1; }
-.hlm-i, .hlm-h { text-shadow: 0 1px 2px #0008, 0 0 12px color-mix(in srgb, var(--accent) 70%, #000); }
-.hlm-h { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 0 4px 10px; font: 600 12px/1 var(--mono, ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
-.hlm-x { position: relative; width: 20px; height: 20px; border: 0; padding: 0; background: none; cursor: pointer; color: inherit; }
-.hlm-x::before, .hlm-x::after { content: ''; position: absolute; left: 2px; right: 2px; top: 9px; height: 2px; border-radius: 2px; background: currentColor; rotate: 45deg; } .hlm-x::after { rotate: -45deg; }
-.hlm-i { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 9px 8px; border: 0; border-radius: 14px; background: none; color: #fff; cursor: pointer;
-  font: 700 26px/1 'Big Shoulders Display', 'Bebas Neue', sans-serif; letter-spacing: -.01em; text-transform: uppercase; opacity: 0; translate: 0 8px;
-  transition: opacity .35s cubic-bezier(.22, 1, .36, 1), translate .35s cubic-bezier(.22, 1, .36, 1), background .2s; }
-.hlm.open .hlm-i { opacity: 1; translate: 0 0; transition-delay: calc(.25s + var(--i) * .07s), calc(.25s + var(--i) * .07s), 0s; }
-.hlm-i:hover, .hlm-i:focus-visible { background: #ffffff1a; outline: none; }
-.hlm-w { display: flex; height: 1em; overflow: hidden; }
-.hlm-c { display: inline-block; height: 1em; overflow: hidden; } .hlm-c > span { display: flex; flex-direction: column; transition: transform 0s; }
-.hlm-c > span > span { display: block; height: 1em; line-height: 1em; }
-.hlm-i:hover .hlm-c > span, .hlm-i:focus-visible .hlm-c > span { transform: translateY(-50%); transition: transform .8s cubic-bezier(.22, 1, .36, 1) calc(var(--c) * 30ms); }
-.hlm-i .hlm-d { flex: none; width: 34px; height: 18px; border-radius: 99px; background: #0003; box-shadow: inset 0 1px 2px #0005; position: relative; transition: background .3s; }
-.hlm-i .hlm-d::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff8c; transition: translate .4s cubic-bezier(.34, 1.4, .5, 1), background .3s; }
-.hlm-i[aria-checked="true"] .hlm-d { background: #fff3; } .hlm-i[aria-checked="true"] .hlm-d::after { translate: 16px 0; background: #fff; box-shadow: 0 0 8px #fff9; }
-.hlm-i[aria-checked="false"] .hlm-w { opacity: .62; }
-@media (prefers-reduced-motion: reduce) { .hlm, .hlm-i, .hlm-c > span { transition: none !important; } .hlm-pool { animation: none; } }
-html.bb #bsFlowB[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); } html.bb #bsFlowB[aria-expanded="true"], html.bb #bsFlowB[aria-expanded="true"] * { color: var(--on-accent) !important; }
 /* High-Light switched on = solid accent with white text (every colour) */
 html.bb #bsFlowB:not(.hl-any) { background: transparent !important; } html.bb #bsFlowB:not(.hl-any), html.bb #bsFlowB:not(.hl-any) * { color: inherit !important; }
 html.bb #bsFlowB.hl-any { background: var(--accent) !important; border-color: var(--accent) !important; } html.bb #bsFlowB.hl-any, html.bb #bsFlowB.hl-any * { color: var(--on-accent, #fff) !important; }
@@ -3548,12 +3482,12 @@ html.bb[data-sheet="blood"] { --sh-bg: #3a0606; --sh-ink: #ffeaea; --sh-rule: #7
 html.bb[data-sheet="neon"] { --sh-bg: #101012; --sh-ink: #ffffff; --sh-rule: #ff2d95; --sh-dark: 1; }
 html.bb[data-paper="lined"]:not([data-sheet="theme"]) .be-rows { --rb-bg: var(--sh-bg); --rb-fg: var(--sh-ink); --rb-rule: var(--sh-rule); --line: var(--sh-rule);
   --fg: var(--sh-ink); --muted: color-mix(in srgb, var(--sh-ink) 58%, var(--sh-bg)); background: var(--sh-bg); color: var(--sh-ink); border-radius: 18px; padding: 6px 10px;
-  --rb-cs: 88%; --rb-cl: 43%; --rb-cdl: -6%; --rb-ta: 34%; }
-html.bb[data-paper="lined"]:is([data-sheet="black"], [data-sheet="navy"], [data-sheet="blood"], [data-sheet="neon"]) .be-rows { --rb-cs: 88%; --rb-cl: 62%; --rb-cdl: 6%; --rb-ta: 42%; }
+ }
+html.bb[data-paper="lined"]:is([data-sheet="black"], [data-sheet="navy"], [data-sheet="blood"], [data-sheet="neon"]) .be-rows { }
 /* the lines template you get with Bar for bar off (#rbEd without .be-on): always takes the sheet */
 html.bb:not([data-sheet="theme"]) #rbEd:not(.be-on) { --rb-bg: var(--sh-bg); --rb-fg: var(--sh-ink); --rb-rule: var(--sh-rule); background-color: var(--sh-bg);
-  --rb-cs: 88%; --rb-cl: 43%; --rb-cdl: -6%; --rb-ta: 34%; }
-html.bb:is([data-sheet="black"], [data-sheet="navy"], [data-sheet="blood"], [data-sheet="neon"]) #rbEd:not(.be-on) { --rb-cs: 88%; --rb-cl: 62%; --rb-cdl: 6%; --rb-ta: 42%; }
+ }
+html.bb:is([data-sheet="black"], [data-sheet="navy"], [data-sheet="blood"], [data-sheet="neon"]) #rbEd:not(.be-on) { }
 html.bb[data-paper="lined"]:not([data-sheet="theme"]) .be-row.cur { background: color-mix(in srgb, var(--sh-ink) 7%, var(--sh-bg)); }
 html.bb[data-paper="lined"]:not([data-sheet="theme"]) .be-row:not(.hd) .be-cell { background-size: 100% 2px; }
 .bs-sheet { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -4191,13 +4125,6 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
       <button class="btn" id="infoUse" hidden>Use</button><button class="btn" id="infoHalf" hidden title="Detected tempo is double: use half">½</button><button class="btn" id="infoDbl" hidden title="Detected tempo is half: use double">×2</button>
     </div>
     <div class="info-keys"><span><kbd>Space</kbd> start / stop</span><span><kbd>T</kbd> tap tempo</span><span><kbd>Esc</kbd> stop practice</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd> search</span><span><kbd>?</kbd> all shortcuts</span></div>
-    <aside class="shout" aria-labelledby="shoutTitle">
-      <p class="k">Thank you</p>
-      <h3 id="shoutTitle">Big shout out to <b>Mazbou Q</b></h3>
-      <p>MetroBar started with Mazbou Q. His flow breakdowns, the dots, brackets and counting that let you see a verse instead of only hearing it, are what inspired this whole app.</p>
-      <p>Thank you, Mazbou Q, for showing so many of us how flow really works.</p>
-      <p><a href="https://www.mazbouq.com" target="_blank" rel="noopener">Learn from the source at mazbouq.com</a></p>
-    </aside>
     <div class="info-grid">
       <section><h3>Beat &amp; tempo</h3>
         <p>Load a beat (mp3 or wav). MetroBar detects the BPM and the first beat. Press <b>Use</b> to take the BPM, or <b>½</b> / <b>×2</b> if it found half or double time.</p>
@@ -6073,18 +6000,20 @@ const bookHead = l => /^\s*#/.test(l) || /^\s*\[[^\]]*\]\s*$/.test(l);
 // joins on a perfect rhyme with a real word. Line ends also try the last two words as one sound ("let me" / "Presley",
 // "stop it" / "pocket"): a small last word goes unstressed, so the phrase rhymes on the vowel before it.
 // Words are compared within the same line and the next 2 lines (blank lines skipped, [Section] lines start fresh).
-// A group's colour comes from its sound: same sound = same colour on the whole page, and a colour is never used for another
-// sound (Bennie: one colour = one rhyme). Colours go out in page order from BOOK_PAL (72: 12 far-apart hues, then shades).
+// A group's colour comes from its sound: same sound = same id (w.c) and same colour on the whole page. A new sound takes the first of
+// the 12 colours that is free, or the one used furthest away on the page. `reg` (one per page, rbPaint) remembers which sound has
+// which colour, so nothing changes colour while you type. Filler words stay plain, except a perfect rhyme at a line end.
+// A multi keeps one colour across its words: "talking in" / "locking it" (w.j = belongs to the word before it; bookSegs joins them).
 var BK_LOOSE = false;    // Barbook Settings > Rhyme detection: Loose also colours any shared stressed vowel (slant)
 var BK_STRICT = false;   // Barbook ⋯ > Rhymes: Strict colours only perfect and multi rhymes (no close slant)
-const BOOK_PAL = (() => { const hs = [0, 200, 50, 266, 135, 25, 305, 175, 228, 88, 340, 112, 250, 155, 68, 285], out = [];   // 16 hues (Bennie 2026-11-11: "instead of 12 colors we have 16"); next colour always far from the last few
-  for (let s = 0; s < 6; s++) hs.forEach(h => out.push({ h: (h + [0, 12, 0, 12, 6, 18][s]) % 360, d: [0, 2, 1, 2, 1, 0][s] })); return out; })();
+const BOOK_PAL = ['#FF3B30', '#FF9500', '#FFD60A', '#A4FF00', '#34C759', '#00F5FF', '#0A84FF', '#FF2D78', '#D2B48C', '#66FFCC', '#FF7A59', '#5AC8FA'];   // 12 colours, no purple or lilac (the picture of 2026-12-14, Bennie 2026-12-30)
 function bookWords(line) {
   const out = [], re = /[A-Za-z0-9’‘'`]+/g; let m;
   while ((m = re.exec(line))) { const k = cleanKey(m[0]); if (/[a-z0-9]/.test(k)) out.push({ a: m.index, b: m.index + m[0].length, k }); }
   return out;
 }
 const BK_SMALL = new Set([...FUNC, 'em', "'em", 'us', 'him', 'them', 'out', 'down', 'off', 'now', 'back', 'yeah', 'though', 'too', 'go']);
+const bkSmall = k => BK_SMALL.has(k.replace(/'/g, '')) || /^(i|you|he|she|it|we|they|that|there|what|who)'(m|s|re|ve|ll|d)$/.test(k);   // it's, I'm, they're: filler too
 const bkSoundKey = t => t.seg.map(s => (s.v != null ? s.v : s.c)).join('|');
 function bkRhymes(ta, tb, loose) {   // tails of two words or phrases -> 'perfect' | 'multi' | 'close' | null
   const t = rhymeTier(ta, tb);
@@ -6123,8 +6052,8 @@ function bkPhraseTail(k1, k2) {   // tail of two words said as one (let me -> eh
   const v1 = p1.filter(x => x.s != null).length, vAll = ph.filter(x => x.s != null).length;
   return vowSegs(t).length > vAll - v1 ? t : null;
 }
-function bookHighlight(text, fix) {
-  const rows = String(text || '').split('\n').map(l => bookHead(l) ? [] : bookWords(l).map(w => Object.assign(w, { f: BK_SMALL.has(w.k.replace(/'/g, '')), c: null })));
+function bookHighlight(text, fix, reg) {
+  const rows = String(text || '').split('\n').map(l => bookHead(l) ? [] : bookWords(l).map(w => Object.assign(w, { f: bkSmall(w.k), c: null })));
   const tails = new Map(), tail = k => { if (!tails.has(k)) tails.set(k, /\d/.test(k) ? null : rhymeTail(k)); return tails.get(k); };
   const items = [];   // one per word, plus one per line-end phrase: { li, ws: [word objects], t: tail, f: small word }
   let sec = 0, n = 0; const pos = [];   // pos[li] = [section, index among non-empty lines]
@@ -6148,44 +6077,71 @@ function bookHighlight(text, fix) {
     if (x.ph && y.ph) continue;   // two phrases: their last words already decide
     const r = bkRhymes(x.t, y.t, lastOf(x) && lastOf(y)); if (!r || (BK_STRICT && r === 'close')) continue;
     if ((x.f || y.f) && (r !== 'perfect' || (x.f && y.f) || Math.abs(pos[x.li][1] - pos[y.li][1]) > 1)) continue;   // small words: perfect, close by
+    if ((x.f && !lastOf(x)) || (y.f && !lastOf(y))) continue;   // a filler word inside a line stays plain
     if ((x.ph || y.ph) && r === 'close') continue;   // a phrase needs a real double (multi) or perfect rhyme
     par[find(i)] = find(j); hit.add(i); hit.add(j);
   }
   // groups -> colour: by the most common sound in the group, nearby groups with another sound get another colour
   const groups = new Map();
   items.forEach((it, i) => { if (!hit.has(i)) return; const g = find(i); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(it); });
-  const list = [...groups.values()].map(m => {
-    const cnt = new Map(); m.forEach(it => { const s = bkSoundKey(it.t); cnt.set(s, (cnt.get(s) || 0) + 1); });
-    const sound = [...cnt].sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1))[0][0];
-    return { m, sound, first: Math.min(...m.map(it => pos[it.li][1])), last: Math.max(...m.map(it => pos[it.li][1])) };
-  }).sort((p, q) => p.first - q.first);
-  const bySound = new Map(); let nextC = 0;
-  list.forEach((g, gi) => {
-    let c = bySound.get(g.sound);
-    if (c == null) { c = nextC++ % BOOK_PAL.length; bySound.set(g.sound, c); }   // page order: the first rhymes get the clearest colours
-    g.m.forEach(it => it.ws.forEach(w => { if (w.c == null) { w.c = c + 1; w.g = gi; } }));
+  // groups with a sound in common are one rhyme: one colour (ever / every in the hook, never / every in the verse)
+  const byS = new Map(), sets = [];
+  groups.forEach(m => {
+    const ks = new Set(m.map(it => bkSoundKey(it.t))), into = [...new Set([...ks].map(k => byS.get(k)).filter(Boolean))], t = into[0] || { m: [], ks: new Set() };
+    if (!into.length) sets.push(t);
+    into.slice(1).forEach(o => { t.m.push(...o.m); o.ks.forEach(k => { t.ks.add(k); byS.set(k, t); }); sets.splice(sets.indexOf(o), 1); });
+    t.m.push(...m); ks.forEach(k => { t.ks.add(k); byS.set(k, t); });
   });
+  const list = sets.map(({ m }) => {
+    const cnt = new Map(); m.forEach(it => { const s = bkSoundKey(it.t); cnt.set(s, (cnt.get(s) || 0) + 1); });
+    const at = [...new Set(m.map(it => pos[it.li][1]))];
+    return { m, at, sounds: [...cnt].sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1)).map(x => x[0]), first: Math.min(...at) };
+  }).sort((p, q) => p.first - q.first);
+  reg = reg || { m: new Map(), n: 0 };
+  const used = [], taken = new Set();
+  list.forEach(g => { const k = g.sounds.find(x => reg.m.has(x) && !taken.has(reg.m.get(x))); if (k != null) { g.e = reg.m.get(k); taken.add(g.e); used.push(g); } });
+  list.forEach((g, gi) => {
+    if (!g.e) {
+      const gap = BOOK_PAL.map((_, k) => Math.min(Infinity, ...used.filter(u => u.e.k === k).map(u => Math.min(...u.at.map(a => Math.min(...g.at.map(b => Math.abs(a - b))))))));
+      g.e = { c: ++reg.n, k: gap.indexOf(Math.max(...gap)) }; used.push(g);
+    }
+    reg.m.set(g.sounds[0], g.e);
+    g.m.forEach(it => { it.ws.forEach(w => { if (w.c == null) { w.c = g.e.c; w.k0 = g.e.k; w.g = gi; } }); if (it.ph && it.ws[0].c === it.ws[1].c) it.ws[1].j = true; });
+  });
+  // multis over two words inside a line: two rhyming words that are both followed by a small word with the same vowel
+  { const vow = k => { const p = dictPhones(k); return p ? p.filter(x => x.s != null).map(x => x.p).join(' ') : ''; }, src = String(text || '').split('\n');
+    list.forEach(g => {
+      const nx = g.m.filter(it => !it.ph).map(it => { const r = rows[it.li], w = it.ws[0], i = r.indexOf(w), n = r[i + 1]; return n && n.f && n.c == null && !/^(a|an|the|and)$/.test(n.k) && /^\s+$/.test(src[it.li].slice(w.b, n.a)) ? { it, w, n, v: vow(n.k) } : null; }).filter(x => x && x.v);
+      nx.forEach(x => { if (nx.some(y => y !== x && y.v === x.v && y.w.k !== x.w.k && near(y.it.li < x.it.li ? y.it : x.it, y.it.li < x.it.li ? x.it : y.it))) x.on = true; });
+      nx.forEach(x => { if (x.on) { x.n.c = x.w.c; x.n.k0 = x.w.k0; x.n.g = x.w.g; x.n.j = true; } });
+    }); }
   // the same word again nearby (a repeated hook word, within 2 lines) wears its twin's colour
   rows.forEach((ws, li) => ws.forEach(w => {
     if (w.c != null || w.f || pos[li][1] < 0) return;
-    rows.forEach((r, lj) => { if (w.c == null && pos[lj][0] === pos[li][0] && pos[lj][1] >= 0 && Math.abs(pos[lj][1] - pos[li][1]) <= 2) for (const o of r) if (o.c != null && o.k === w.k) { w.c = o.c; w.g = o.g; break; } });
+    rows.forEach((r, lj) => { if (w.c == null && pos[lj][0] === pos[li][0] && pos[lj][1] >= 0 && Math.abs(pos[lj][1] - pos[li][1]) <= 2) for (const o of r) if (o.c != null && o.k === w.k) { w.c = o.c; w.k0 = o.k0; w.g = o.g; break; } });
   }));
-  rows.forEach(ws => ws.forEach(w => { if (w.c != null) { const p = BOOK_PAL[w.c - 1]; w.h = p.h; w.d = p.d; } }));
+  rows.forEach(ws => ws.forEach(w => { if (w.c != null) w.h = BOOK_PAL[w.k0]; }));
   return rows;
+}
+// The coloured pieces of one line, a multi over two words joined into one piece
+function bookSegs(ws, line) {
+  const out = [];
+  (ws || []).forEach(w => { if (!w.c) return; const l = out[out.length - 1]; if (w.j && l && l.c === w.c && /^\s*$/.test(line.slice(l.b, w.a))) l.b = w.b; else out.push({ a: w.a, b: w.b, c: w.c, h: w.h }); });
+  return out;
 }
 // The rhyme sounds of a page, in page order (Rhyme map): one entry per colour with its words, how often it lands and how
 // much of the page rhymes. rows = bookHighlight(text).
 function bookFamilies(text, rows) {
   rows = rows || bookHighlight(text); const by = new Map(); let words = 0, rhymed = 0;
   rows.forEach((ws, li) => ws.forEach(w => {
-    words++; if (!w.c) return; rhymed++;
-    let g = by.get(w.c); if (!g) by.set(w.c, g = { c: w.c, h: w.h, d: w.d, keys: [], n: 0, line: li, a: w.a });
+    words++; if (!w.c) return; rhymed++; if (w.j) return;
+    let g = by.get(w.c); if (!g) by.set(w.c, g = { c: w.c, h: w.h, keys: [], n: 0, line: li, a: w.a });
     g.n++; if (!g.keys.includes(w.k)) g.keys.push(w.k);
   }));
   return { list: [...by.values()], words, rhymed };
 }
-// paint one highlighted word (Barbook page, the Zone): hue + shade step (0-2) from BOOK_PAL
-function bookPaint(s, w) { s.style.setProperty('--h', w.h); s.style.setProperty('--d', w.d); }
+// paint one highlighted word (Bar Book page, the Zone): its colour from BOOK_PAL
+function bookPaint(s, w) { s.style.setProperty('--h', w.h); }
 // Syllables per line (headings and blank lines count 0)
 function bookSyl(text, fix) { return String(text || '').split('\n').map(l => /^\s*#/.test(l) || /^\s*\[[^\]]*\]\s*$/.test(l) ? 0 : bookWords(l).reduce((a, w) => a + sylCount(w.k, fix || {}), 0)); }
 // ---- One song library (2026-11-17, Bennie: "my lyrics connected to each other everywhere, in every mode"). Write songs,
@@ -10451,7 +10407,7 @@ function bookMini(p) {
       let rows = []; try { rows = bookHighlight(ls.join('\n')); } catch (e) {}
       const max = Math.max(24, ...ls.map(l => l.length)), y0 = 19 - (ls.length - 1) * 3.2;
       ls.forEach((l, i) => (rows[i] || []).forEach(w => { const x = 6 + 26 * w.a / max, wd = Math.max(1.6, 26 * (w.b - w.a) / max - 1), y = y0 + i * 6.4;
-        out += w.c ? `<rect x="${x.toFixed(1)}" y="${(y - 1.9).toFixed(1)}" width="${Math.max(3.8, wd).toFixed(1)}" height="3.8" rx="1.9" fill="hsl(${w.h} 88% ${62 - 6 * (w.d || 0)}%)"/>` : `<rect x="${x.toFixed(1)}" y="${(y - 1.1).toFixed(1)}" width="${wd.toFixed(1)}" height="2.2" rx="1.1" fill="#59616a"/>`; }));
+        out += w.c ? `<rect x="${x.toFixed(1)}" y="${(y - 1.9).toFixed(1)}" width="${Math.max(3.8, wd).toFixed(1)}" height="3.8" rx="1.9" fill="${w.h}"/>` : `<rect x="${x.toFixed(1)}" y="${(y - 1.1).toFixed(1)}" width="${wd.toFixed(1)}" height="2.2" rx="1.1" fill="#59616a"/>`; }));
     } else out = '<rect x="8" y="11" width="22" height="2.2" rx="1.1" fill="#3a4046"/><rect x="8" y="18" width="15" height="2.2" rx="1.1" fill="#3a4046"/><rect x="8" y="25" width="19" height="2.2" rx="1.1" fill="#3a4046"/>';
     svg = `<svg viewBox="0 0 38 38" aria-hidden="true">${out}</svg>`; if (MINI.size > 1500) MINI.clear(); MINI.set(key, svg);
   }
@@ -10599,61 +10555,18 @@ function rbReveal() {
   const d = bot > hi ? bot - hi : top < lo ? top - lo : 0; if (Math.abs(d) < 1) return;
   if (sc) sc.scrollTop += d; else window.scrollBy(0, d);
 }
-// Syllable marks for the Bar Book page (Bennie 2026-11-18: "if I click stress, it doesn't highlight anything"; 2026-11-19: Write
-// became Vowels): RB.hlSt = stressed syllables underlined (blue), RB.hlVw = the vowel letters of every stressed syllable whose vowel
-// sound comes back within 2 bars, one colour per vowel sound (.vw.vw-<class>). Separate switches that stack with each other and
-// with Rhyme. Per line an array of class names per character, same token and syllable split as wrPaint, so the marks sit on the
-// right letters. Neither on = no marks.
-function rbVowelEcho(lines, win = 2) {   // [line][syllable] = vowel class when the same stressed vowel is used again nearby
-  const occ = lines.map(L => L.syl.map(x => x.v || null));
-  return occ.map((row, li) => row.map((v, si) => {
-    if (!v) return null;
-    for (let k = Math.max(0, li - win); k <= Math.min(lines.length - 1, li + win); k++) for (let j = 0; j < occ[k].length; j++) if (occ[k][j] === v && !(k === li && j === si)) return v;
-    return null;
-  }));
-}
-function rbSylMarks(text) {
-  const wst = !!RB.hlSt, wvw = !!RB.hlVw; if (!wst && !wvw) return null;
-  const rows = wrParse(text), bars = rows.filter(r => r.kind === 'bar'), out = [];
-  bars.forEach(r => { try { r.L = wrLine(r.body, r.meter); } catch (e) { r.L = null; } });
-  const ok = bars.filter(r => r.L);
-  let ve = null; if (wvw && ok.length) { try { ve = rbVowelEcho(ok.map(r => r.L)); } catch (e) { ve = null; } }
-  ok.forEach(r => {
-    const L = r.L, li = ok.indexOf(r), arr = new Array(r.line.length).fill(''), re = /[^\s—–\/-]+/g; let m, wi = 0;
-    while ((m = re.exec(r.body))) {
-      const raw = m[0], key = cleanKey(raw.replace(/[’‘]/g, "'"));
-      if (!/[a-z0-9]/.test(key) || wi >= L.words.length) continue;
-      const sy = L.syl.map((x, si) => ({ x, si })).filter(o => o.x.w === wi); let pos = r.off + m.index;
-      paintPieces(raw, sy.map(o => o.x.t || '')).forEach(pc => {
-        const o = pc.k >= 0 ? sy[pc.k] : null;
-        if (o) {
-          const cls = wst && o.x.st ? 'st' : '', vc = ve && ve[li] ? ve[li][o.si] : null;
-          // the vowel letters of the syllable (first a/e/i/o/u run, else a y: "my", "rhythm")
-          const vm = vc ? (/[aeiouàáâäèéêëìíîïòóôöùúûü]+/i.exec(pc.t) || /y/i.exec(pc.t)) : null;
-          for (let k = 0; k < pc.t.length; k++) arr[pos + k] = vm && k >= vm.index && k < vm.index + vm[0].length ? (cls ? cls + ' ' : '') + 'vw vw-' + vc : cls;
-        }
-        pos += pc.t.length;
-      });
-      wi++;
-    }
-    out[r.i] = arr;
-  });
-  return out;
-}
+// which rhyme sound has which colour, kept as long as you are on the same page
+function rbReg() { const p = typeof rbPage === 'function' ? rbPage() : null, id = p ? p.id : ''; if (!RB.reg || RB.regP !== id) { RB.reg = { m: new Map(), n: 0 }; RB.regP = id; } return RB.reg; }
 function rbPaint() {
   // while the dictionary is still coming in, show the words plain: no guessed colours, stresses or letters that jump a moment later
   const wait = DICTUI.state === 'off' || DICTUI.state === 'loading'; if (wait) needDict();
-  const text = $('rbText').value, rows = wait ? text.split('\n').map(() => []) : bookHighlight(text, fix), syl = bookSyl(text, fix), ov = $('rbOv'), frag = document.createDocumentFragment();
-  const abc = wait ? [] : schemeLetters(text); let bars = 0, sylT = 0, marks = null;
-  if (!wait) try { marks = rbSylMarks(text); } catch (e) { console.warn('Bar Book marks', e); marks = null; }
-  RB.marks = marks;   // the Bar for bar rows (BE paintMir) use the same marks
+  const text = $('rbText').value, rows = wait ? text.split('\n').map(() => []) : bookHighlight(text, fix, rbReg()), syl = bookSyl(text, fix), ov = $('rbOv'), frag = document.createDocumentFragment();
+  const abc = wait ? [] : schemeLetters(text); let bars = 0, sylT = 0;
   text.split('\n').forEach((line, i) => {
     const ln = h('span', 'rb-ln' + (/^\s*\[[^\]]*\]\s*$/.test(line) ? ' rb-hd' : '')); let c = 0;
-    const mk = marks && marks[i] && marks[i].length === line.length ? marks[i] : null;
-    const run = (el, a, b) => { if (!mk) { if (b > a) el.append(line.slice(a, b)); return; } let x = a; while (x < b) { const k = mk[x] || ''; let y = x + 1; while (y < b && (mk[y] || '') === k) y++; el.append(k ? h('span', 'rb-s ' + k, line.slice(x, y)) : line.slice(x, y)); x = y; } };
+    const run = (el, a, b) => { if (b > a) el.append(line.slice(a, b)); };
     if (syl[i]) { bars++; sylT += syl[i]; }
-    for (const w of rows[i]) {
-      if (!w.c) continue;
+    for (const w of bookSegs(rows[i], line)) {
       run(ln, c, w.a);
       const s = h('span', 'rb-w'); run(s, w.a, w.b); bookPaint(s, w); s.dataset.c = w.c; ln.append(s); c = w.b;
     }
@@ -12035,7 +11948,7 @@ function znLyrics(text) {
   const box = h('div', 'zn-lyr'), rows = bookHighlight(text, fix);
   String(text).split('\n').forEach((line, i) => {
     let c = 0;
-    for (const w of rows[i]) { if (!w.c) continue; if (w.a > c) box.append(line.slice(c, w.a)); const s = h('span', 'rb-w', line.slice(w.a, w.b)); bookPaint(s, w); box.append(s); c = w.b; }
+    for (const w of bookSegs(rows[i], line)) { if (w.a > c) box.append(line.slice(c, w.a)); const s = h('span', 'rb-w', line.slice(w.a, w.b)); bookPaint(s, w); box.append(s); c = w.b; }
     box.append(line.slice(c) + (i < rows.length - 1 ? '\n' : ''));
   });
   return box;
@@ -13031,7 +12944,7 @@ var BKB = (() => {
    Page data added: page.drafts {line: [versions]}. Takes (Record) live in IndexedDB metrobar-takes. Goal: metrobar.bookGoal / bookGoalN. */
 var BE = (() => {
   const t = $('rbText'), ed = $('rbEd'), view = document.querySelector('#viewBook .rb-view[data-rbv="write"]');
-  const S = { extra: 0, one: store.get('metrobar.bookOne', false), oneSec: 0, L: [], rows: [], cur: -1, pos: 0, rep: null, pop: '', flow: store.get('metrobar.bookFlow', false), find: '', hits: [], hit: -1, rec: null, menu: null, urls: [], C: null, at: -1 };
+  const S = { extra: 0, one: store.get('metrobar.bookOne', false), oneSec: 0, L: [], rows: [], cur: -1, pos: 0, rep: null, pop: '', flow: false, find: '', hits: [], hit: -1, rec: null, menu: null, urls: [], C: null, at: -1 };
   const isHead = l => /^\s*\[[^\]]*\]\s*$/.test(l);
   const isNote = l => /^\s*#/.test(l);
   // a part name typed as a bar ("Verse 2", "Hook:", "[chorus]" is already a heading) -> "[Verse 2]"
@@ -13192,17 +13105,14 @@ var BE = (() => {
   // colours of the words in a line: from the last paint, matched word by word so the chips stay put while you type
   function colours(i, l) {
     const ws = RB.rows && RB.rows[i]; if (!ws || !t.value) return [];
-    const out = []; bookWords(l).forEach((w, j) => { let m = ws[j] && ws[j].k === w.k && ws[j].c ? ws[j] : null; if (!m) m = ws.find(x => x.c && x.k === w.k) || null; if (m) out.push({ a: w.a, b: w.b, c: m.c, h: m.h, d: m.d }); });
-    return out;
+    const out = []; let last = null; bookWords(l).forEach((w, j) => { let m = ws[j] && ws[j].k === w.k && ws[j].c ? ws[j] : null; if (!m) m = ws.find((x, q) => x.c && x.k === w.k && (!x.j || (last && last === ws[q - 1]))) || null; last = m; if (m) out.push({ a: w.a, b: w.b, c: m.c, h: m.h, j: m.j }); });
+    return bookSegs(out, l);
   }
   function paintMir(mir, i, l) {
     const frag = document.createDocumentFragment(), ad = adRanges(l), segs = [];
     colours(i, l).forEach(w => { if (!inAd(ad, w.a)) segs.push({ a: w.a, b: w.b, w }); });
     ad.forEach(r => segs.push({ a: r[0], b: r[1], ad: 1 })); segs.sort((x, y) => x.a - y.a);
-    // syllable marks of the highlight mode (Stress / Stress + rhyme / Write, rbSylMarks via rbPaint), only while the line is
-    // the one they were made for, so they never sit on the wrong letters while you type
-    const mk0 = RB.marks && RB.marks[i], mk = mk0 && mk0.length === l.length && t.value.split('\n')[i] === l ? mk0 : null;
-    const run = (el, a, b) => { if (b <= a) return; if (!mk) { el.append(l.slice(a, b)); return; } let x = a; while (x < b) { const k = mk[x] || ''; let y = x + 1; while (y < b && (mk[y] || '') === k) y++; el.append(k ? h('span', 'rb-s ' + k, l.slice(x, y)) : l.slice(x, y)); x = y; } };
+    const run = (el, a, b) => { if (b > a) el.append(l.slice(a, b)); };
     let c = 0;
     segs.forEach(s => { if (s.a < c) return; run(frag, c, s.a); const sp = h('span', s.ad ? 'be-ad' : 'rb-w'); if (s.ad) sp.textContent = l.slice(s.a, s.b); else { run(sp, s.a, s.b); bookPaint(sp, s.w); sp.dataset.c = s.w.c; } frag.append(sp); c = s.b; });
     run(frag, c, l.length); frag.append('​'); mir.replaceChildren(frag);
@@ -13291,7 +13201,7 @@ var BE = (() => {
     while (m.children.length < segs) m.append(h('i')); while (m.children.length > segs) m.lastChild.remove();
     // 2+ syllables off the section's usual count: the missing (or extra) ones show in amber
     const lo = med && n && dft >= 2 ? Math.min(n, med) : -1, hi = lo < 0 ? -1 : Math.max(n, med);
-    for (let k = 0; k < segs; k++) { const e = m.children[k], off = k >= lo && k < hi && lo >= 0, c = k < n ? (S.flow && sy.st[k] ? 'on st' : off ? 'on over' : 'on') : off ? 'gap' : ''; if (e.className !== c) e.className = c; }
+    for (let k = 0; k < segs; k++) { const e = m.children[k], off = k >= lo && k < hi && lo >= 0, c = k < n ? (off ? 'on over' : 'on') : off ? 'gap' : ''; if (e.className !== c) e.className = c; }
     o.cnt.classList.toggle('near', dft >= 2 && dft < 4);
   }
   // repaint one row straight away while typing (colours from the last paint; the full paint follows a moment later)
@@ -14002,7 +13912,6 @@ void main(){
   }
   secBtn.addEventListener('click', () => { if (HOLD.fired) { HOLD.fired = false; return; } (S.menu && S.menu.anchor === secBtn ? menuClose() : secMenu()); });
   moreBtn.addEventListener('click', () => moreOpen(more.hidden));
-  flowBtn.addEventListener('click', () => { S.flow = !S.flow; store.set('metrobar.bookFlow', S.flow); flowBtn.setAttribute('aria-pressed', String(S.flow)); render(); });
   zenBtn.addEventListener('click', () => rbZen(true));
   undoBtn.addEventListener('click', () => hist(-1)); redoBtn.addEventListener('click', () => hist(1));
   doneB.addEventListener('click', () => { rbTool('check', true); if (innerWidth <= 1000) $('rbSide').classList.add('open'); const b = document.querySelector('.rb-tool[data-tool="check"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
@@ -15343,13 +15252,13 @@ var BX = (() => {
     const fs = rows.length > 12 ? 34 : rows.length > 8 ? 38 : 44, lh = Math.round(fs * 1.62), maxW = W - pad * 2; x.font = `500 ${fs}px "IBM Plex Sans", system-ui, sans-serif`; x.textBaseline = 'alphabetic';
     for (const i of rows) {
       const l = L[i], ws = (RB.rows && RB.rows[i]) || [], bw = bookWords(l), col = [];
-      bw.forEach((w, j) => { let m = ws[j] && ws[j].k === w.k && ws[j].c ? ws[j] : null; if (!m) m = ws.find(z => z.c && z.k === w.k) || null; if (m) col.push({ a: w.a, b: w.b, h: m.h, d: m.d || 0 }); });
+      bw.forEach((w, j) => { let m = ws[j] && ws[j].k === w.k && ws[j].c ? ws[j] : null; if (!m) m = ws.find(z => z.c && !z.j && z.k === w.k) || null; if (m) col.push({ a: w.a, b: w.b, h: m.h }); });
       let cx = pad; const toks = l.trim() ? l.match(/\S+\s*/g) : []; let off = l.length - l.trimStart().length;
       for (const tk of toks) {
         const word = tk.trimEnd(), wW = x.measureText(word).width, tW = x.measureText(tk).width;
         if (cx > pad && cx + wW > pad + maxW) { cx = pad + 24; y += lh; }
         const cc = col.find(z => off < z.b && off + word.length > z.a), ad = /^\(.*\)?$|^\(|\)$/.test(word);
-        if (cc) { const hue = cc.h, li = 64 - 7 * cc.d; x.fillStyle = `hsla(${hue}, 80%, ${li}%, .2)`; x.fillRect(cx - 3, y - fs * .92, wW + 6, fs * 1.18); x.fillStyle = `hsl(${hue}, 80%, ${li}%)`; x.fillRect(cx - 3, y + fs * .2, wW + 6, 4); x.fillStyle = '#f2f4f1'; }
+        if (cc) { x.fillStyle = cc.h + '33'; x.fillRect(cx - 3, y - fs * .92, wW + 6, fs * 1.18); x.fillStyle = cc.h; x.fillRect(cx - 3, y + fs * .2, wW + 6, 4); x.fillStyle = '#f2f4f1'; }
         else x.fillStyle = ad ? '#7d8782' : '#e9ece8';
         x.fillText(word, cx, y); cx += tW; off += tk.length;
       }
@@ -15547,7 +15456,7 @@ function bsBoot() { if (BS.settings) return; BS = (() => {
   const titleIn = $('rbTitle'); titleIn.placeholder = 'Untitled song'; BE.head.insertBefore(titleIn, BE.secBtn);
   BE.zenBtn.style.display = 'none'; BE.moreBtn.style.display = 'none';
   BE.flowBtn.id = 'bsFlowB';   // Bennie 2026-11-12: in Barbook this is called High-Light
-  BE.flowBtn.querySelector('.lbl').textContent = 'High-Light'; BE.flowBtn.title = 'High-Light: light up the stressed syllables in each bar'; BE.flowBtn.setAttribute('aria-label', 'High-Light');
+  BE.flowBtn.querySelector('.lbl').textContent = 'High-Light'; BE.flowBtn.title = 'High-Light: rhymes in colour, on or off'; BE.flowBtn.setAttribute('aria-label', 'High-Light');
   const actB = btn('be-ib', I.acts + '<span>Actions</span>', 'Views, tools and your work', 'Actions'); actB.id = 'bsAct'; actB.setAttribute('aria-haspopup', 'dialog'); actB.setAttribute('aria-expanded', 'false'); actB.setAttribute('aria-controls', 'rbSide');
   BE.head.append(actB);
   const actOpen = on => { side.classList.toggle('open', on); actB.setAttribute('aria-expanded', String(on)); if (on) actSync(); };
@@ -15734,7 +15643,7 @@ function bsBoot() { if (BS.settings) return; BS = (() => {
   // ---- Actions panel: views with a line each, one section / whole song, Flow, tools, your work
   const SUB = { write: 'Your bars, one row each', booth: 'Read it back in time', compare: 'Drafts side by side', structure: 'Move bars around' };
   document.querySelectorAll('.rb-views button').forEach(b => { const s = b.querySelector('small'); if (s) s.textContent = SUB[b.dataset.rbv] || s.textContent; });
-  const oneB = btn('bs-wide', ''), flowW = btn('bs-wide', 'Show High-Light: which syllables you hit');
+  const oneB = btn('bs-wide', ''), flowW = btn('bs-wide', 'High-Light: rhymes in colour');
   side.querySelector('.rb-views').after(oneB, flowW);
   oneB.addEventListener('click', () => { BE.setOne(!BE.S.one); actSync(); if (RB2.view !== 'write') rbView('write'); });
   flowW.addEventListener('click', () => { BE.flowBtn.click(); actSync(); });
@@ -17215,106 +17124,19 @@ var PPZ = (() => {
     W_TOOLS.forEach(([tab]) => { const c = document.querySelector(`.wr-card[data-tab="${tab}"]`); if (c && c.parentElement && (c.parentElement.classList.contains('rb-tbody') || c.parentElement.id === 'bbTechBox')) { c.hidden = c.dataset.ppHid === '1'; $('wrPanels').append(c); } });
     document.querySelectorAll('#rbSide .pp-wt').forEach(e => { e.hidden = true; });
   }
-  // Highlight switches (Bennie 2026-11-18: "Stress and Rhyme as two independent toggles I can switch on or off and combine"):
-  // Stress = underline the stressed syllables (also the red stresses in the Bar for bar meter, High-Light); Rhyme = Bar Book's
-  // rhyme colours; Write = the old Write tab's colours. Rhyme and Write are two colour sets, so one of them at a time; Stress goes
-  // with either, or alone, or everything off. Stored as { st, rh: '' | 'book' | 'write' } in metrobar.ppHl2 (old ppHl migrates).
-  // Bennie 2026-11-19: Write is now Vowels (only the vowel letters, own colours) and all three switches stack: { st, rh: '' | 'book', vw }.
-  function hlGet() {
-    let v = store.get('metrobar.ppHl2', null);
-    if (!v || typeof v !== 'object') { const o = store.get('metrobar.ppHl', 'stress'); v = { st: true, rh: o === 'rhyme' ? 'book' : o === 'write' ? 'write' : '' }; }
-    return { st: !!v.st, rh: v.rh === 'book' ? 'book' : '', vw: v.vw != null ? !!v.vw : v.rh === 'write' };
-  }
-  function hlApply(v) {
-    RB.hlSt = v.st; RB.hlRh = v.rh; RB.hlVw = v.vw; store.set('metrobar.ppHl2', v);
-    const fb = $('bsFlowB') || (BE && BE.flowBtn); if (fb && (fb.getAttribute('aria-pressed') === 'true') !== v.st) fb.click();
-    if ((v.rh === 'book') !== !!RB.look.hi && $('rbHi')) $('rbHi').click();
-    rbPaint(); stripUi();
-  }
-  function hlToggle(k) {
-    const v = hlGet();
-    if (k === 'stress') v.st = !v.st; else if (k === 'vowel') v.vw = !v.vw; else v.rh = v.rh === 'book' ? '' : 'book';
-    hlApply(v);
-  }
-  // High-Light menu (Bennie 2026-11-19): a real click on High-Light opens the menu; hlApply's own .click() (not trusted) still
-  // switches the stress marks underneath
-  let hlm = null, hlFresh = true;   // Bennie 2026-11-19: every time Bar Book opens, Rhyme and Vowel start on (Stress keeps its last setting)
-  // Liquid glass (Bennie 2026-11-19, after the LiquidAccordion he sent): a WebGL water-caustics shader in the accent colour behind
-  // the High-Light menu, with a frosted backdrop; no WebGL = the CSS pool (.hlm-pool) stays. Renders only while the menu is open.
-  const hlGlass = (() => {
-    let cv, gl, uR, uT, uC, raf = 0, t0 = 0;
-    function init(box) {
-      try {
-        cv = document.createElement('canvas'); cv.className = 'hlm-gl'; cv.setAttribute('aria-hidden', 'true');
-        gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) { cv = null; return; }
-        const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw 0; return o; };
-        const pr = gl.createProgram();
-        gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform vec2 r;uniform float t;uniform vec3 c;'
-          + 'void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=mod(gl_FragCoord.xy/r.y*7.5,6.28318)-250.;vec2 i=p;float k=1.;'
-          + 'for(int n=0;n<5;n++){float tt=t*(1.-3.5/float(n+1));i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));'
-          + 'k+=1./length(vec2(p.x/(sin(i.x+tt)/.005),p.y/(cos(i.y+tt)/.005)));}'
-          + 'k/=5.;k=1.17-pow(k,1.4);float w=clamp(pow(abs(k),8.),0.,1.);'
-          + 'vec3 deep=c*mix(.42,.78,uv.y);vec3 col=mix(deep,vec3(1.,.9,.88),w*.75);'
-          + 'gl_FragColor=vec4(col,.24+w*.5);}'));
-        gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0; gl.useProgram(pr);
-        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-        const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-        uR = gl.getUniformLocation(pr, 'r'); uT = gl.getUniformLocation(pr, 't'); uC = gl.getUniformLocation(pr, 'c');
-        box.prepend(cv); box.classList.add('hlm-has-gl');
-      } catch (e) { if (cv) cv.remove(); cv = gl = null; }
-    }
-    function accent() { const m = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().match(/^#?([0-9a-f]{6})$/i); const n = parseInt(m ? m[1] : 'af0000', 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
-    function frame(now) {
-      if (!gl) return; const d = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), hh = Math.round(cv.clientHeight * d);
-      if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); }
-      const c = accent(); gl.uniform2f(uR, w, hh); gl.uniform1f(uT, (now - t0) / 1000 * .32 + 7); gl.uniform3f(uC, c[0], c[1], c[2]); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) raf = requestAnimationFrame(frame);
-    }
-    function run(on) { cancelAnimationFrame(raf); raf = 0; if (on && gl) { if (!t0) t0 = performance.now(); raf = requestAnimationFrame(frame); } }
-    return { init, run };
-  })();
-  function hlmUi() { const v = hlGet(), fb = $('bsFlowB'); if (fb) fb.classList.toggle('hl-any', !!(v.st || v.vw || v.rh)); if (!hlm) return; hlm.querySelectorAll('[data-hl]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.hl === 'stress' ? v.st : b.dataset.hl === 'vowel' ? v.vw : v.rh === 'book'))); }
-  function hlmOpen(on) {
-    const fb = $('bsFlowB'); if (!fb) return;
-    if (!hlm) {
-      hlm = h('div', 'hlm'); hlm.setAttribute('role', 'dialog'); hlm.setAttribute('aria-label', 'High-Light');
-      const roll = t => '<span class="hlm-w">' + [...t].map((c, i) => `<span class="hlm-c" style="--c:${i}"><span><span>${c}</span><span aria-hidden="true">${c}</span></span></span>`).join('') + '</span>';
-      hlm.innerHTML = '<div class="hlm-h"><span>High-Light</span><button type="button" class="hlm-x" aria-label="Close"></button></div>'
-        + [['stress', 'Stress', 'Underline the stressed syllables in every bar'], ['rhyme', 'Rhyme', 'Bar Book colours: words that really rhyme, one colour per rhyme sound'], ['vowel', 'Vowel', 'Colour the vowel letters when that sound comes back within 2 bars']]
-          .map(([k, l, t], i) => `<button type="button" class="hlm-i" role="switch" data-hl="${k}" style="--i:${i}" title="${t}" aria-label="${l}">${roll(l)}<i class="hlm-d" aria-hidden="true"></i></button>`).join('');
-      hlm.querySelectorAll('[data-hl]').forEach(b => b.addEventListener('click', () => hlToggle(b.dataset.hl)));
-      hlm.querySelector('.hlm-x').addEventListener('click', () => hlmOpen(false));
-      hlm.prepend(h('i', 'hlm-pool')); hlGlass.init(hlm);
-      document.body.append(hlm);
-      document.addEventListener('pointerdown', e => { if (hlm.classList.contains('open') && !hlm.contains(e.target) && !fb.contains(e.target)) hlmOpen(false); }, true);
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && hlm.classList.contains('open')) { e.stopPropagation(); hlmOpen(false); fb.focus(); } }, true);
-      addEventListener('resize', () => hlmOpen(false)); addEventListener('hashchange', () => hlmOpen(false));
-    }
-    if (on) {
-      const r = fb.getBoundingClientRect(), w = 220, right = r.left + w > innerWidth - 12;
-      hlm.classList.toggle('right', right); hlm.style.top = (r.top) + 'px';
-      hlm.style.left = (right ? Math.max(12, r.right - w) : r.left) + 'px'; hlm.style.setProperty('--hlm-bw', r.width + 'px');
-      hlmUi();
-    }
-    hlm.classList.toggle('open', !!on); fb.setAttribute('aria-expanded', String(!!on)); hlGlass.run(!!on);
-    if (on) setTimeout(() => { const f = hlm.querySelector('.hlm-i'); if (f) f.focus({ preventScroll: true }); }, 350);
-  }
-  { const hook = () => { const fb = $('bsFlowB'); if (!fb) { setTimeout(hook, 300); return; } if (fb.dataset.hlm) return; fb.dataset.hlm = '1';
-      fb.setAttribute('aria-haspopup', 'dialog'); fb.setAttribute('aria-expanded', 'false'); fb.title = 'High-Light: choose what lights up (Stress, Rhyme, Vowel)';
-      fb.addEventListener('click', e => { if (!e.isTrusted) return; e.stopImmediatePropagation(); e.preventDefault(); hlmOpen(!(hlm && hlm.classList.contains('open'))); }, true); };
+  // High-Light (Bennie 2026-12-14 / 2026-12-30: "delete the vowel way, delete the stress"): one switch, the rhyme colours on or off.
+  // Replaces the Stress / Rhyme / Vowel menu. On every time Bar Book opens.
+  let hlFresh = true;
+  function stripUi() { const fb = $('bsFlowB'), on = !!RB.look.hi; if (!fb) return; fb.classList.toggle('hl-any', on); fb.setAttribute('aria-pressed', String(on)); }
+  function hlSet(on) { if (on !== !!RB.look.hi && $('rbHi')) $('rbHi').click(); rbPaint(); stripUi(); }
+  { const hook = () => { const fb = $('bsFlowB'); if (!fb) { setTimeout(hook, 300); return; } if (fb.dataset.hl) return; fb.dataset.hl = '1'; fb.addEventListener('click', () => hlSet(!RB.look.hi)); $('rbHi').addEventListener('click', () => setTimeout(stripUi, 0)); stripUi(); };
     hook(); }
-  function stripUi() {
-    hlmUi(); if (!strip) return; const v = hlGet();
-    strip.querySelectorAll('[data-hl]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hl === 'stress' ? v.st : b.dataset.hl === 'vowel' ? v.vw : v.rh === 'book')));
-  }
   function buildStrip() {
     strip = h('div', 'pp-strip'); strip.setAttribute('role', 'region'); strip.setAttribute('aria-label', 'Bar Book');
     strip.innerHTML = '<span class="pp-sbadge">Bar Book</span>'
       + '<button type="button" class="pp-sbeat" title="Upload the beat you rap on: the card plays your song on it"><span class="pp-sbn">Upload a beat</span></button><span class="pp-ssp"></span>'
       + '<button type="button" class="pp-sbeat pp-sex" title="Open the Bar Book example: a finished 64-bar song">Example</button>'
       + '<button type="button" class="pp-splay" title="Turn this song (done or half way) into one big card in the Flow Game">Create card</button><button type="button" class="pp-sx" aria-label="Leave Bar Book" title="Leave Bar Book">×</button>';
-    strip.querySelectorAll('[data-hl]').forEach(b => b.addEventListener('click', () => hlToggle(b.dataset.hl)));
     strip.querySelector('.pp-sbeat').addEventListener('click', () => $('beatFile').click());
     { const d = $('wrDict'); if (d) { d.className = 'pp-sbeat pp-sdict'; strip.querySelector('.pp-sbeat').after(d); } }
     strip.querySelector('.pp-splay').addEventListener('click', () => PP.card());
@@ -17330,8 +17152,7 @@ var PPZ = (() => {
     try { PP.seed(); const ex = strip && strip.querySelector('.pp-sex'); if (ex) ex.hidden = !PP.exampleSong(); } catch (e) {}
     { const tp = document.querySelector('.be-tplb'), bd = strip.querySelector('.pp-sbadge'); if (tp && bd && tp.previousElementSibling !== bd) bd.after(tp); }   // Bennie 2026-11-19: Templates one row up, in the strip
     tools(); stripUi(); beatUi(); wrSync(); if (window.BBP) BBP.techSync();
-    if (hlFresh) { hlFresh = false; const v0 = hlGet(); if (v0.rh !== 'book' || !v0.vw) { v0.rh = 'book'; v0.vw = true; store.set('metrobar.ppHl2', v0); } }
-    { const v = hlGet(), fb = $('bsFlowB'); if (RB.hlSt !== v.st || RB.hlRh !== v.rh || !!RB.hlVw !== v.vw || (v.rh === 'book') !== !!RB.look.hi || (fb && (fb.getAttribute('aria-pressed') === 'true') !== v.st)) hlApply(v); }
+    if (hlFresh) { hlFresh = false; hlSet(true); }
   }
   function blank() {   // a blank page: the empty one Bar Book made last time, else a new one (no pile of empty songs)
     let p = LIB.pages.find(x => x.ppBlank && !String(x.text || '').trim());
@@ -17372,12 +17193,12 @@ var PPZ = (() => {
 <script>
 // ---- Bar Book writing (Bennie 2026-11-18): Play in the top row (the song opens as one big Flow Game card), the rhyme panel that
 // fills in as you type (Rhymes toggles it; phones keep the Rhyme Finder), and the Bar for bar switch next to High-Light: on = one row
-// per bar with numbers, tools and the syllable meter; off (default) = one big plain page. Settings metrobar.bookRhy / metrobar.bookRows.
+// per bar with numbers, tools and the syllable meter; off = one big plain page. On by default since 2026-12-30. Settings metrobar.bookRhy / metrobar.bookRows2.
 // the Game tab (#game) = MetroBar with the Flow Game dialog on top; closing it goes back to the MetroBar tab
 $('tgDlg').addEventListener('close', () => { if (location.hash === '#game') { history.replaceState(null, '', '#practice'); setView(); } });
 var BBP = (() => {
   const root = document.documentElement, ed = $('rbEd');
-  const S = { rhy: store.get('metrobar.bookRhy', true) !== false, rows: store.get('metrobar.bookRows', false) === true, t: 0 };
+  const S = { rhy: store.get('metrobar.bookRhy', true) !== false, rows: store.get('metrobar.bookRows2', true) !== false, t: 0 };
   // Play
   const play = BE.btn('be-play', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Play</span>', 'Play this song in the Flow Game: it opens as one big card, play it from any bar or loop a part', 'Play this song in the Flow Game');
   play.addEventListener('click', () => { if (typeof rbFlush === 'function') try { rbFlush(); } catch (e) {} PP.card(); });
@@ -17386,7 +17207,7 @@ var BBP = (() => {
   const rowsB = BE.btn('be-ib be-rowsb', '<svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/></svg><span class="lbl">Bar for bar</span>', 'Bar for bar: every bar on its own row with its number, tools and syllable meter. Off = one big plain page.', 'Bar for bar');
   rowsB.addEventListener('click', () => rows(!S.rows, true));
   function rows(on, user) {
-    S.rows = !!on; if (user) store.set('metrobar.bookRows', S.rows); rowsB.setAttribute('aria-pressed', String(S.rows));
+    S.rows = !!on; if (user) store.set('metrobar.bookRows2', S.rows); rowsB.setAttribute('aria-pressed', String(S.rows));
     ed.classList.toggle('be-on', S.rows); root.classList.toggle('bb-rows', S.rows);
     if (S.rows) { try { BE.render(); } catch (e) {} } else { try { rbPaint(); rbGrow(); } catch (e) {} if (user) { const t = $('rbText'); if (!t.readOnly) t.focus({ preventScroll: true }); } }
   }
