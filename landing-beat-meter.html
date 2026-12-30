@@ -3793,7 +3793,18 @@ html.bb.bb-day .be-secm .nf-ico { background:radial-gradient(120% 120% at 30% 15
 .fp-song { margin: 0 0 8px; font-size: .78rem; color: var(--dim, var(--muted)); text-align: center; min-height: 1em; }
 .fp-bar { display: grid; gap: 8px; min-width: 0; }
 .fp-bar + .fp-bar { padding-top: 14px; border-top: 1px solid var(--line); }
-.fp-bh { display: flex; align-items: center; justify-content: space-between; }
+.fp-bh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+.fp-bh[hidden], .fp-tk[hidden], .fp-back[hidden], .fp-take[hidden], .fp-bx[hidden] { display: none; }
+/* your take (Bennie 2026-12-30, docs/preview/practice-whole-take.png): your voice as a strip over the grid, it plays in one piece; only a syllable you move is cut out (red) */
+.fp-tk { display: inline-flex; align-items: center; gap: 7px; margin-left: 4px; font: 500 .78rem/1.2 var(--body); color: var(--muted); }
+.fp-tk i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); }
+.fp-tk b { color: var(--fg); font-weight: 600; }
+.fp-bh .fp-bx { margin-left: auto; }
+.fp-take { min-width: 46rem; height: 58px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow: hidden; }
+.fp-take svg { display: block; width: 100%; height: 100%; }
+.fp-take path { fill: none; stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; }
+.fp-take .ln { stroke-width: 1; opacity: .28; } .fp-take .wv { opacity: .78; } .fp-take .gh { opacity: .16; } .fp-take .mv { stroke: var(--accent); }
+.fp-c.mvd { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .fp-bn { font: 600 .78rem/1 var(--mono, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .fp-bar.cur .fp-bn { color: var(--fg); }
 .fp-bar.fp-live .fp-bn { color: var(--accent); }
@@ -4429,6 +4440,10 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
       <div class="fp-wvh"><span class="fp-wvl" id="fpWvLab">Loop</span><span class="fp-wvn"><button class="fp-b fp-sq" id="fpWvPrev" type="button" aria-label="Earlier in the beat">‹</button><button class="fp-b fp-sq" id="fpWvNext" type="button" aria-label="Later in the beat">›</button></span></div>
       <div class="fp-wvc"><canvas id="fpWv" aria-label="The beat: click where the loop should start (it lands on the nearest hit; Alt = exactly there, Shift = on the nearest beat), drag the edges for more or fewer bars"></canvas><i class="fp-wvp" id="fpWvHead" hidden></i></div>
     </div>
+    <div class="fp-wave" id="fpRapW" hidden>
+      <div class="fp-wvh"><span class="fp-wvl" id="fpRapLab">Your rap</span><span class="fp-wvn"><button class="fp-b fp-sq" id="fpRapPrev" type="button" aria-label="Earlier in your rap">‹</button><button class="fp-b fp-sq" id="fpRapNext" type="button" aria-label="Later in your rap">›</button><button class="fp-b" id="fpRapDone" type="button">Done</button></span></div>
+      <div class="fp-wvc"><canvas id="fpRapCv" aria-label="Your rap: click where bar 1 starts"></canvas></div>
+    </div>
     <p class="fp-msg" id="fpMsg" role="status"></p>
     <div class="fp-ctl">
       <span class="fp-lft">
@@ -4442,6 +4457,7 @@ html.kb-open .bk-fab, html.kb-open .smt-lg, html.kb-open .rb-sidetg, html.kb-ope
       <span class="fp-mid">
       <button class="fp-b" id="fpEven" type="button" title="MetroBar puts the syllables down for you as a starting point; then move them yourself">Start me off</button>
       <button class="fp-b fp-rec" id="fpRec" type="button" aria-pressed="false" title="Rap your bars over the beat: Practice places every syllable where you rapped it and plays your own voice on those slots">Record my voice</button>
+      <button class="fp-b" id="fpRap" type="button" title="Use a recording you already have (vocals only, no beat): Practice plays it whole on the grid. The file stays on this device">Load my rap</button><input id="fpRapF" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg" hidden>
       <button class="fp-b fp-beat" id="fpBeat" type="button" aria-pressed="false" title="Practise over your beat (the one loaded on MetroBar): up to 4 bars, then the beat rings on a bar so you never get cut off">Beat</button>
       <button class="fp-b" id="fpTap" type="button" title="Plays a count-in bar, then taps (Space, or tap the grid) during the next bar become the syllables' places">Tap it in</button>
       </span>
@@ -7029,7 +7045,7 @@ function takeSlots(ts, n, bl, o = {}) {
   if (t.length < n) return Object.assign(bad('counts'), { fixed });
   const fit = sub => { const d = bl / (4 * sub); return t.reduce((a, x) => a + Math.abs(x / d - Math.round(x / d)), 0) / n; };
   const sub = n >= 3 && fit(3) < fit(4) * 0.6 ? 3 : 4, G = 4 * sub, d = bl / G;
-  const raw = t.map(x => Math.max(-pk, Math.min(G - 1, Math.round(x / d)))), k = raw.slice();
+  const raw = t.map(x => Math.max(-pk, Math.min(G - 1, Math.round(x / d))) + 0), k = raw.slice();
   for (let i = 1; i < n; i++) k[i] = Math.max(k[i], k[i - 1] + 1);
   for (let i = n - 1; i >= 0; i--) if (k[i] > G - 1 - (n - 1 - i)) k[i] = G - 1 - (n - 1 - i);
   for (let i = n - 2; i >= 0; i--) k[i] = Math.min(k[i], k[i + 1] - 1);
@@ -7043,7 +7059,8 @@ function takeSlots(ts, n, bl, o = {}) {
 // already taken off), bl = bar length, counts = syllables per typed bar (0 = an empty bar). The whole take from just before bar 1's
 // pickups to just after the last bar is cut into one slice per syllable (core voiceSlices), the slices go to the bars in order, and
 // each bar's onsets go on its grid (takeSlots). No slices (too quiet) = the vowel onsets (vocalOnsets) by time, counts fixed per bar.
-// Returns { bars: [{ ...takeSlots, a, z (samples of data for this bar's clip), sl (its slices, s from a) } | null], placed }.
+// Returns { bars: [{ ...takeSlots, a, z (samples of data for this bar's clip), at (s: where the clip starts, from its own bar line),
+// sl (its slices, s from a) } | null], placed }.
 function takePlace(data, sr, off, bl, counts, o = {}) {
   const pk = o.pk == null ? 2 : o.pk, u = bl / 16, out = { bars: counts.map(() => null), placed: 0 };
   // only bars you actually rapped count: the loudest 10 ms of the bar within 20 dB of the take's loudest (typed 3 bars, rapped 1 = 1)
@@ -7057,18 +7074,21 @@ function takePlace(data, sr, off, bl, counts, o = {}) {
   const i0 = Math.max(0, Math.round((-(pk + 0.5) * u - 0.06 - off) * sr)), i1 = Math.min(data.length, Math.round((N * bl + 0.35 - off) * sr));
   if (!tot || i1 - i0 < sr * 0.1) return out;
   const seg = data.subarray(i0, i1), so = off + i0 / sr;
-  const sl = voiceSlices(seg, sr, tot);
-  if (sl.length === tot) {
-    let j = 0;
-    counts.forEach((c, b) => {
-      if (!c) return; const my = sl.slice(j, j + c); j += c;
+  const lay = sl => {
+    let j = 0; const bars = counts.map((c, b) => {
+      if (!c) return null; const my = sl.slice(j, j + c); j += c;
       const r = takeSlots(my.map(x => so + x.s + 0.015 - b * bl), c, bl, { pk });
       const a = i0 + Math.max(0, Math.floor((my[0].s - 0.01) * sr)), z = i0 + Math.min(seg.length, Math.ceil((my[c - 1].e + 0.05) * sr));
-      out.bars[b] = Object.assign(r, { a, z, sl: my.map(x => ({ s: x.s - (a - i0) / sr, e: x.e - (a - i0) / sr })) });
-      if (r.ok) out.placed += c;
+      return Object.assign(r, { a, z, at: off + a / sr - b * bl, sl: my.map(x => ({ s: x.s - (a - i0) / sr, e: x.e - (a - i0) / sr })) });
     });
-    return out;
-  }
+    return { bars, placed: bars.reduce((t, r, b) => t + (r && r.ok ? counts[b] : 0), 0) };
+  };
+  // several bars: cut them bar by bar as well, in the breath near each bar line or a whole number of bars after the first word, and keep
+  // the way that places the most (as many = the one closest to the grid)
+  const all = voiceSlices(seg, sr, tot), ways = all.length === tot ? [lay(all)] : [], off1 = L => L.bars.reduce((s, r) => s + (r ? r.dev + 10 * r.moved : 0), 0);
+  if (N > 1) [[-so, 0.14, 0.06], [all.length ? all[0].s : -so, 0.1, 0.083]].forEach(([p, w0, w1]) => {
+    const v = barSlices(seg, sr, counts.map((c, b) => b ? quietAt(seg, sr, p + b * bl - bl * w0, p + b * bl + bl * w1) : 0).concat(seg.length), counts); if (v) ways.push(lay(v)); });
+  if (ways.length) return ways.reduce((x, y) => (y.placed > x.placed || (y.placed === x.placed && off1(y) < off1(x)) ? y : x));
   const ons = vocalOnsets([seg], sr).map(x => so + x.t);
   counts.forEach((c, b) => {
     if (!c) return; const lo = b ? b * bl - u / 2 : -(pk + 0.5) * u, hi = (b + 1) * bl - u / 2;
@@ -7076,6 +7096,53 @@ function takePlace(data, sr, off, bl, counts, o = {}) {
     out.bars[b] = Object.assign(r, { a: 0, z: 0, sl: null }); if (r.ok) out.placed += c;
   });
   return out;
+}
+// quietAt: the quietest 20 ms between t0 and t1 (s), as a sample index: where a take can be cut without touching a word.
+function quietAt(data, sr, t0, t1) {
+  const w = Math.max(4, Math.round(sr * 0.02)); let b = Math.min(data.length, Math.max(0, Math.round(t0 * sr))), m = Infinity;
+  for (let i = b, z = Math.min(data.length, Math.round(t1 * sr)); i + w <= z; i += w >> 2) { let e = 0; for (let j = i; j < i + w; j++) e += data[j] * data[j]; if (e < m) { m = e; b = i + (w >> 1); } }
+  return b;
+}
+// barSlices: the syllable slices of a take of several bars, cut bar by bar: the bars meet in the quietest spot around each line of
+// edges (s, one more than there are bars), so a syllable heard too many or too few in one bar can't push the next bars off. Null = a bar without voice.
+function barSlices(data, sr, edges, counts) {
+  const out = []; for (let b = 0; b < counts.length; b++) { if (!counts[b]) continue; const a = Math.max(0, edges[b]), z = Math.min(data.length, edges[b + 1]);
+    const v = z > a ? voiceSlices(data.subarray(a, z), sr, counts[b]) : []; if (v.length !== counts[b]) return null; v.forEach(x => out.push({ s: x.s + a / sr, e: x.e + a / sr })); }
+  return out;
+}
+// takeRuns (Bennie 2026-12-30: "play your take whole, only cut a syllable when you move its dot"): which parts of a take stay in one
+// piece. sl = the take's syllable slices, home = where each syllable was rapped (beats from the bar line), hits/sub = the dots now.
+// d = how far a syllable's dot sits from home (beats). Syllables next to each other with the same d stay one run, so an untouched take
+// (or one shifted as a whole) is a single run and is never cut. No dots = nobody moved anything. A syllable without a dot follows the
+// one before it. Returns { base (the shift most syllables share), moved (syllables that differ from it), runs: [{ i, n, s, e, d }] }.
+function takeRuns(sl, home, hits, sub) {
+  const d = []; sl.forEach((x, k) => { d.push(k < hits.length && home[k] != null ? Math.round((hits[k] / sub - home[k]) * 1e4) / 1e4 : k ? d[k - 1] : 0); });
+  const cnt = new Map(); d.forEach(v => cnt.set(v, (cnt.get(v) || 0) + 1));
+  let base = 0, m = cnt.get(0) || 0; cnt.forEach((c, v) => { if (c > m) { m = c; base = v; } });
+  const runs = []; sl.forEach((x, k) => { const r = runs[runs.length - 1]; if (r && r.d === d[k]) { r.n++; r.e = x.e; } else runs.push({ i: k, n: 1, s: x.s, e: x.e, d: d[k] }); });
+  return { base, moved: d.filter(v => v !== base).length, runs };
+}
+// takeClip: a loaded rap (a whole verse) has words before and after the bars you typed. The piece to use starts in the quietest spot
+// just before the click and ends in the quietest spot around len later, so no neighbour's syllable gets counted. Returns [a, z] in samples.
+function takeClip(data, sr, at, len, bl) {
+  const w = Math.round(sr * 0.02), quiet = (t0, t1) => quietAt(data, sr, t0, t1);
+  const a = quiet(at - 0.12, at + 0.04), end = a / sr + len, z = end + bl / 16 >= data.length / sr ? data.length : quiet(end - bl / 12, end + bl / 16);
+  return [a, Math.max(a + w, z)];
+}
+// takeFind: where bar 1's downbeat sits in a clip (s from data[0]), when nobody says so. The syllables should fall on the grid, the
+// stressed ones (st = [[true, false, ..], ..] per bar) on the beats, and a bar mostly starts within half a beat of its downbeat.
+function takeFind(data, sr, bl, counts, st, o = {}) {
+  const pk = o.pk == null ? 2 : o.pk, tot = counts.reduce((a, c) => a + c, 0); let sl = voiceSlices(data, sr, tot); if (!tot || sl.length !== tot) return 0;
+  if (counts.length > 1) { const p = sl[0].s, e = counts.map((c, b) => b ? quietAt(data, sr, p + b * bl - bl / 10, p + b * bl + bl / 12) : 0).concat(data.length), v = barSlices(data, sr, e, counts); if (v) sl = v; }
+  const on = sl.map(x => x.s + 0.015), q = bl / 4, step = bl / 128; let best = null;
+  for (let D = on[0] - q * 0.3; D <= on[0] + q * 0.62; D += step) {
+    let j = 0, c = 0; counts.forEach((n, b) => { if (!n) return; const r = takeSlots(on.slice(j, j + n).map(t => t - D - b * bl), n, bl, { pk }); j += n;
+      const f = st && st[b] || [], str = f.filter(Boolean).length, hit = r.hits.filter((s, k) => f[k] && s % r.sub === 0).length;
+      c += r.hits.length ? r.dev + 12 * r.moved * 10 / n + (r.ok ? 0 : 25) - (str ? 45 * hit / str : 0) : 200; });
+    c = c / counts.filter(Boolean).length + 12 * Math.abs(D - on[0]) / q;
+    if (!best || c < best.c) best = { c, D };
+  }
+  return Math.max(0, best.D);
 }
 </script>
 <script>
@@ -16316,9 +16383,11 @@ var FP = (function () {
     while (w.children.length < S.list.length) {
       const i = w.children.length, b = h('div', 'fp-bar'), hd = h('div', 'fp-bh'), x = h('button', 'fp-bx', '×'), inp = h('input', 'fp-in');
       x.type = 'button'; inp.type = 'text'; inp.spellcheck = false; inp.autocomplete = 'off';
-      hd.append(h('span', 'fp-bn', ''), x);
+      const tk = h('span', 'fp-tk'), bk = h('button', 'fp-b fp-back', 'Put back'), sv = h('div', 'fp-take');
+      const tl = h('span', ''); tl.append(h('b', '', 'Your take'), h('span', '')); tk.append(h('i', ''), tl); bk.type = 'button'; bk.title = 'Every syllable back where you rapped it'; tk.hidden = bk.hidden = sv.hidden = true; sv.setAttribute('role', 'img');
+      hd.append(h('span', 'fp-bn', ''), tk, bk, x);
       b.append(hd, inp, h('div', 'fp-syl'), Object.assign(h('div', 'fp-wrap'), {}));
-      b.querySelector('.fp-wrap').append(h('div', 'fp-grid'));
+      b.querySelector('.fp-wrap').append(sv, h('div', 'fp-grid'));
       w.append(b);
     }
     [...w.children].forEach((b, i) => {
@@ -16364,7 +16433,41 @@ var FP = (function () {
     }
     const ch = b.querySelector('.fp-syl'); ch.replaceChildren();
     sy.forEach((x, k) => ch.append(h('span', 'fp-s' + (x.st ? ' st' : '') + (k < hits.length ? ' on' : '') + (cur && k === hits.length ? ' nx' : '') + (x.end ? ' we' : ''), x.t)));
+    drawTake(b, B);
   }
+  // your take over the grid: one strip per bar, on the same columns as the slots. Dark = plays in one piece, red = a syllable you
+  // moved (cut out, drawn where it plays now), light = where it came from.
+  const envs = new WeakMap();
+  function envOf(tk) {   // loudest sample per 5 ms, 0-1
+    let e = envs.get(tk); if (e) return e; const w = Math.max(1, Math.round(tk.sr * 0.005)), n = Math.ceil(tk.data.length / w); e = new Float32Array(n); let m = 0;
+    for (let i = 0; i < n; i++) { let p = 0; for (let j = i * w, z = Math.min(tk.data.length, j + w); j < z; j++) { const v = Math.abs(tk.data[j]); if (v > p) p = v; } e[i] = p; if (p > m) m = p; }
+    if (m) for (let i = 0; i < n; i++) e[i] /= m;
+    envs.set(tk, e); return e;
+  }
+  function drawTake(b, B) {
+    const tk = mine(B), on = whole(tk), sv = b.querySelector('.fp-take'), lab = b.querySelector('.fp-tk'), bk = b.querySelector('.fp-back');
+    lab.hidden = sv.hidden = !on; b.querySelector('.fp-bh').hidden = S.list.length < 2 && !on; if (!on) { bk.hidden = true; return; }
+    const R = runsOf(tk, B), n = R.moved, cells = [...b.querySelectorAll('.fp-c')], say = n ? `${n} syllable${n > 1 ? 's' : ''} moved` : R.base ? 'moved as a whole' : 'plays whole';
+    lab.lastChild.lastChild.textContent = ', ' + say; bk.hidden = !n && !R.base; sv.setAttribute('aria-label', 'Your voice in this bar: ' + say);
+    const mv = new Set(); R.runs.forEach(r => { if (r.d !== R.base) for (let k = r.i; k < r.i + r.n; k++) if (k < B.hits.length) mv.add(B.hits[k]); });
+    cells.forEach(c => c.classList.toggle('mvd', mv.has(+c.dataset.s)));
+    const W = sv.clientWidth, H = sv.clientHeight; if (!W || !cells.length) return;   // folded away: drawn when it opens (ResizeObserver)
+    const x0 = sv.offsetLeft + sv.clientLeft, X = cells.map(c => c.offsetLeft - x0), lc = cells[cells.length - 1]; X.push(lc.offsetLeft + lc.offsetWidth + 3 - x0);
+    const e = envOf(tk), q = tk.bl / 4, mid = H / 2, P = { ln: '', gh: '', wv: '', mv: '' }, last = R.runs.length - 1;
+    const sec = (p, d) => (p - d) * q - tk.at;   // beat p in this bar, for a run shifted by d beats -> seconds in the take
+    const bar = (x, a) => { const hh = Math.max(0.2, Math.pow(e[Math.floor(a / 0.005)] || 0, 0.75) * (H - 12) / 2); return `M${x.toFixed(1)} ${(mid - hh).toFixed(1)}V${(mid + hh).toFixed(1)}`; };
+    cells.forEach((c, k) => { if (c.classList.contains('bt')) P.ln += `M${(X[k] + 0.5).toFixed(1)} 0V${H}`; });
+    for (let x = Math.max(3, X[0] + 2), k = 0; x < Math.min(W - 2, X[X.length - 1]); x += 4) {
+      while (k < cells.length - 1 && X[k + 1] <= x) k++;
+      const p = (k - PK + (x - X[k]) / (X[k + 1] - X[k])) / B.sub;
+      R.runs.forEach((r, i) => {
+        const lo = i ? r.s : 0, hi = i < last ? r.e : Infinity, a = sec(p, r.d); if (a >= lo && a < hi) P[r.d === R.base ? 'wv' : 'mv'] += bar(x, a);
+        if (r.d !== R.base) { const g = sec(p, R.base); if (g >= lo && g < hi) P.gh += bar(x, g); }
+      });
+    }
+    sv.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${['ln', 'gh', 'wv', 'mv'].map(c => P[c] ? `<path class="${c}" d="${P[c]}"/>` : '').join('')}</svg>`;
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => [...$f('fpBars').children].forEach((b, i) => { if (S.list[i]) drawTake(b, barData(i)); })).observe($f('fpBars'));
   function render() {
     blocks();
     [...$f('fpBars').children].forEach((b, i) => drawBar(b, barData(i), i === S.cur));
@@ -16372,6 +16475,7 @@ var FP = (function () {
     $f('fpMsg').textContent = !n ? 'Type a bar above. Then tap a slot for every syllable, in order. Bold syllables are the stressed ones: they usually sit best on a beat or an &.'
       : p < n ? `${p} of ${n} syllables placed. Tap the slot where “${syl[p].t}” goes.`
       : S.hits.length > n ? `${S.hits.length - n} dot${S.hits.length - n > 1 ? 's' : ''} too many: tap one to take it off.`
+      : whole(mine(barData(S.cur))) ? 'Your rap plays the way you rapped it. Move a dot and only that syllable moves.'
       : `All ${n} syllables are on the grid. Press Play and listen. To move a syllable, tap it and then its new slot (or drag it).`;
     knobShow(S.bpm, false); beatUi(); $f('fpGridB').textContent = S.sub === 4 ? 'Triplets' : '16ths';
     $f('fpVoice').checked = S.voice; $f('fpClick').checked = S.click; recUi();
@@ -16401,6 +16505,7 @@ var FP = (function () {
     if ((S.click && !recPlay) || count) for (let b = 0; b < 4; b++) click(t + b * barLen() / 4, b === 0);
     if (count || tap || !S.voice || recPlay) return;
     const B = barData(bi), sy = B.syl, u = barLen() / (4 * B.sub), g = 4 * B.sub, hs = B.hits.slice(0, sy.length), tk = mine(B);
+    if (whole(tk)) { sayWhole(tk, B, t); return; }
     if (tk) { hs.forEach((s, k) => { const nx = k + 1 < hs.length ? hs[k + 1] : g + PK; sayMine(tk, k, t + s * u, (nx - s) * u); }); return; }
     hs.forEach((s, k) => {
       const nx = k + 1 < hs.length ? hs[k + 1] : Math.min(s + 4, g);
@@ -16477,12 +16582,42 @@ var FP = (function () {
   let takes = {}, rec = null;
   const tbufs = new WeakMap();
   // a take whose syllable count no longer matches (the dictionary loaded, a correction) is cut again from the same audio
-  const mine = B => { const t = takes[B.text]; if (!t || !B.syl.length) return null; if (t.sl.length !== B.syl.length) { const sl = voiceSlices(t.data, t.sr, B.syl.length); if (!sl.length) return null; t.sl = sl; vput(); } return t; };
+  const mine = B => { const t = takes[B.text]; if (!t || !B.syl.length) return null; if (t.sl.length !== B.syl.length) { const sl = voiceSlices(t.data, t.sr, B.syl.length); if (!sl.length) return null; t.sl = sl;
+      if (t.at != null) { const r = takeSlots(sl.map(x => t.at + x.s + 0.015), sl.length, t.bl, { pk: PK }), ok = r.hits.length === sl.length; setHome(t, ok ? r.hits : B.hits, ok ? r.sub : B.sub); }
+      vput(); } return t; };
+  // ---- the take in one piece (Bennie 2026-12-30: his rap stays clear whole and falls apart cut per syllable). A take knows its bar:
+  // at = where its audio starts from the bar line (s), bl = the bar length it was rapped at, h0/sub0 = its dots when it was placed,
+  // home = the same in beats. Core takeRuns says which syllables were moved since; the rest is never cut. Takes from before this have
+  // no at: they still play one slice per slot (sayMine).
+  const whole = tk => !!(tk && tk.at != null && tk.home);
+  const setHome = (tk, hits, sub) => { tk.h0 = hits.slice(); tk.sub0 = sub; tk.home = hits.map(s => s / sub); };
+  const runsOf = (tk, B) => takeRuns(tk.sl, tk.home, B.hits, B.sub);
+  const wbufs = new WeakMap();
+  function wholeBuf(tk, q) {   // the whole take at another tempo: stretched once per tempo, pitch kept
+    let m = wbufs.get(tk); if (!m) wbufs.set(tk, (m = new Map())); if (m.has(q)) return m.get(q); if (m.size > 3) m.clear();
+    const y = q === 1 ? tk.data : timeStretch([tk.data], tk.sr, q)[0], b = ctx.createBuffer(1, Math.max(1, y.length), tk.sr); b.getChannelData(0).set(y); m.set(q, b); return b;
+  }
+  function sayWhole(tk, B, t) {
+    const beat = barLen() / 4, raw = tk.bl / barLen(), q = Math.abs(raw - 1) < 0.002 ? 1 : Math.round(raw * 1000) / 1000, R = runsOf(tk, B), F = 0.005;
+    const at = r => t + (tk.at + r.s) / q + r.d * beat;
+    R.runs.forEach((r, i) => {
+      let buf = wholeBuf(tk, q), x0 = r.s / q, len = (r.e - r.s) / q, st = at(r); const nx = R.runs[i + 1];
+      if (r.d !== R.base && r.n === 1 && nx) {   // a moved syllable that now runs into the next one is squeezed
+        const room = at(nx) - st, k = Math.min(2, len / (room + 0.03));
+        if (room > 0.04 && k > 1.15) { buf = squeezed(tk, r.i, Math.round(q * k * 20) / 20); x0 = 0; len = buf.duration; }
+      }
+      const src = ctx.createBufferSource(), g = ctx.createGain(), lead = Math.min(F, x0), now = ctx.currentTime; src.buffer = buf;
+      if (st - lead < now) { const cut = now - st + lead; if (cut >= len) return; st += cut; x0 += cut; len -= cut; }
+      // the fades of two pieces that touch add up to 1, so a seam you didn't move is never heard (bar to bar too)
+      const a = st - lead, z = Math.max(st + 0.012, st + len); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(1, st + F); g.gain.setValueAtTime(1, Math.max(st + F, z - F)); g.gain.linearRampToValueAtTime(0, z + F);
+      src.connect(g); g.connect(out); src.start(a, x0 - lead, len + lead + F);
+    });
+  }
   const vdb = () => new Promise((ok, no) => { const r = indexedDB.open('metrobar-fpvoice', 1); r.onupgradeneeded = () => r.result.createObjectStore('t'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const vput = () => { const keep = new Set(S.list.map(b => b.text)); Object.keys(takes).forEach(k => { if (!keep.has(k)) delete takes[k]; });
     return vdb().then(d => { const x = d.transaction('t', 'readwrite'); x.objectStore('t').put(takes, 'takes'); x.objectStore('t').delete('take'); }).catch(() => {}); };
   vdb().then(d => { const st = d.transaction('t').objectStore('t'), r = st.get('takes'), o = st.get('take');
-    r.onsuccess = () => { if (r.result) Object.assign(takes, r.result); recUi(); };
+    r.onsuccess = () => { if (r.result) { Object.assign(takes, r.result); render(); } recUi(); };
     o.onsuccess = () => { if (o.result && o.result.text && !takes[o.result.text]) { takes[o.result.text] = o.result; recUi(); } };   // the one take from v132
   }).catch(() => {});
   // a syllable plays whole. When you rapped it longer than the room its slot gives it, it is squeezed to fit (core timeStretch,
@@ -16602,23 +16737,28 @@ registerProcessor('fp-cap', FpCap);`;
   }
   // the take over the beat -> every typed bar gets its syllables where you rapped them (core takePlace) and its own voice clip
   let lastTake = null;   // the last placement, for console checks (FP.lastTake)
-  function placeTake(data, sr, off, bl) {
+  // o.quiet = no toast and no message (Load my rap says its own), o.only = leave bars alone that already have their take
+  function placeTake(data, sr, off, bl, o = {}) {
     save();
     let pk = 0; for (let i = 0; i < data.length; i++) pk = Math.max(pk, Math.abs(data[i])); if (pk > 0.001) for (let i = 0; i < data.length; i++) data[i] *= 0.9 / pk;
     const counts = S.list.map(b => sylOf(b.text).length), R = takePlace(data, sr, off, bl, counts, { pk: PK });
     lastTake = { off, bl, len: data.length, sr, counts, bars: R.bars.map(b => b && { hits: b.hits, ok: b.ok, why: b.why, dev: b.dev, sub: b.sub }) };
-    if (!R.bars.some(Boolean) || R.bars.every(b => !b || (!b.ok && !b.sl))) { $f('fpMsg').textContent = 'I didn’t hear you over the beat. Get closer to the mic (headphones on) and try again.'; recUi(); return; }
-    const before = S.list.map(b => Object.assign({}, b, { hits: b.hits.slice() })), fb = [];
+    if (!R.bars.some(Boolean) || R.bars.every(b => !b || (!b.ok && !b.sl))) { $f('fpMsg').textContent = o.quiet ? 'I didn’t hear a voice there. Click where your bar starts.' : 'I didn’t hear you over the beat. Get closer to the mic (headphones on) and try again.'; recUi(); return; }
+    const before = S.list.map(b => Object.assign({}, b, { hits: b.hits.slice() })), had = Object.assign({}, takes), fb = [];
     R.bars.forEach((r, i) => {
-      if (!r) return; const b = S.list[i];
-      if (r.ok) { b.hits = r.hits; b.sub = r.sub; } else { const e = evenOf(b.text); if (e) Object.assign(b, e); fb.push(i + 1); }
-      if (r.sl && r.sl.length === counts[i]) takes[b.text] = { text: b.text, sr, data: data.slice(r.a, r.z), sl: r.sl };
+      if (!r) return; const b = S.list[i]; if (o.only && whole(had[b.text])) return;
+      const cut = r.sl && r.sl.length === counts[i];
+      // off the grid: the voice still plays where you rapped it, so its dots go on the nearest slots; without a clip = Start me off
+      if (r.ok || (cut && r.hits.length === counts[i])) { b.hits = r.hits; b.sub = r.sub; } else { const e = evenOf(b.text); if (e) Object.assign(b, e); }
+      if (!r.ok) fb.push(i + 1);
+      if (cut) { takes[b.text] = { text: b.text, sr, data: data.slice(r.a, r.z), sl: r.sl, bl, at: r.at }; setHome(takes[b.text], b.hits, b.sub); }
     });
     Object.assign(S, S.list[S.cur]); sel = null; parse(); save(); vput(); render();
-    const n = R.placed, many = S.list.length > 1;
-    const msg = (n ? `Placed ${n} syllable${n > 1 ? 's' : ''} from your take` : 'Your take didn’t line up with the grid') + (fb.length ? `; ${many ? 'bar ' + fb.join(' and ') : 'the bar'} ${fb.length > 1 ? 'are' : 'is'} placed the standard way (Start me off)` : '') + '.';
-    $f('fpMsg').textContent = msg + ' Press Play to hear your voice on the beat; drag a dot to move a syllable.';
-    if (typeof toast === 'function') toast(msg, { undo: () => { if (playing) halt(); S.list = before; Object.assign(S, S.list[S.cur]); parse(); save(); render(); } });
+    if (o.quiet) return R;
+    const n = R.placed, many = S.list.length > 1, back = () => { if (playing) halt(); S.list = before; takes = had; vput(); Object.assign(S, S.list[S.cur]); parse(); save(); render(); };
+    const msg = (n ? `Placed ${n} syllable${n > 1 ? 's' : ''} from your take` : 'Your take sits off the grid') + (n && fb.length ? `; ${many ? 'bar ' + fb.join(' and ') : 'the bar'} sits off the grid, so its dots are the nearest slots` : '') + '.';
+    $f('fpMsg').textContent = msg + ' It plays the way you rapped it; move a dot and only that syllable moves.';
+    if (typeof toast === 'function') toast(msg, { undo: back });
     return R;
   }
   function recLocked() {
@@ -16632,13 +16772,88 @@ registerProcessor('fp-cap', FpCap);`;
     const sl = voiceSlices(data, sr, syl.length);
     if (!sl.length) { $f('fpMsg').textContent = 'I didn’t hear the bar. Get closer to the mic and try again.'; recUi(); return; }
     const end = sl[sl.length - 1].e, cut = data.slice(0, Math.min(len, Math.ceil((end + 0.05) * sr)));
-    takes[S.text] = { text: S.text, sr, data: cut, sl }; vput(); recUi();
     if (!S.hits.length) $f('fpEven').click();
+    takes[S.text] = { text: S.text, sr, data: cut, sl, bl: barLen(), at: (S.hits[0] || 0) * unit() - sl[0].s - 0.015 }; setHome(takes[S.text], S.hits, S.sub); vput(); render();
     $f('fpMsg').textContent = `Got it: ${sl.length} syllables in your voice. Press Play; move the dots and your voice moves with them.`;
     if (S.hits.length) play(false);
   }
   $f('fpRec').addEventListener('click', () => (rec ? recStop() : lockWhy() ? recLocked() : recStart()));
-  $f('fpRecDel').addEventListener('click', () => { delete takes[S.text]; vput(); recUi(); $f('fpMsg').textContent = 'Back to the robot voice.'; });
+  $f('fpRecDel').addEventListener('click', () => { delete takes[S.text]; vput(); render(); $f('fpMsg').textContent = 'Back to the robot voice.'; });
+  // ---- Load my rap (Bennie 2026-12-30: "I exported a rap"): a vocal file instead of the mic. Its wave shows 8 bars at a time; a click =
+  // bar 1 starts here. Practice cuts the clip in the breaths (core takeClip), finds the downbeat (takeFind) and places it like a take
+  // over the beat. The knob is the rap's own tempo while the panel is open: turning it places the rap again instead of stretching it.
+  const RB = 8; let RAP = null, rapT = 0;
+  const rapOpen = () => !!RAP && !$f('fpRapW').hidden, typedN = () => S.list.reduce((m, b, i) => (sylOf(i === S.cur ? S.text : b.text).length ? i + 1 : m), 0);
+  const mmss = s => { const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
+  // the first moment from t on where the voice is within 30 dB of the file's loudest
+  function voiceFrom(t) {
+    const d = RAP.data, w = Math.round(RAP.sr * 0.01), lim = Math.pow(RAP.pk * 0.0316, 2) * w / 2;
+    for (let i = Math.max(0, Math.round(t * RAP.sr)); i + w <= d.length; i += w) { let e = 0; for (let j = i; j < i + w; j++) e += d[j] * d[j]; if (e > lim) return i / RAP.sr; }
+    return Math.max(0, t);
+  }
+  function rapUse(data, sr) {   // mono samples
+    let pk = 0; for (let i = 0; i < data.length; i++) { const v = Math.abs(data[i]); if (v > pk) pk = v; }
+    if (pk < 0.003) { $f('fpMsg').textContent = 'That file is silent. Pick the export with your voice in it.'; return false; }
+    RAP = { data, sr, pk, at: 0, D: null, v: 0, a: 0, z: 0 }; $f('fpRapW').hidden = false; rapPlace(voiceFrom(0)); RAP.v = Math.max(0, RAP.at - barLen() / 2); rapDraw(); return true;
+  }
+  function rapPlace(at, o = {}) {
+    if (!RAP) return; save(); RAP.at = at; const N = typedN(), bl = barLen();
+    if (!N) { RAP.D = null; $f('fpMsg').textContent = 'Type the words of your bar above; Practice finds them in your rap.'; rapDraw(); return; }
+    const sy = S.list.slice(0, N).map(b => sylOf(b.text)), counts = sy.map(x => x.length), [a, z] = takeClip(RAP.data, RAP.sr, at, N * bl, bl), clip = RAP.data.slice(a, z), a0 = a / RAP.sr;
+    const d = o.keep && RAP.D != null ? RAP.D - a0 : takeFind(clip, RAP.sr, bl, counts, sy.map(x => x.map(y => y.st)), { pk: PK });
+    Object.assign(RAP, { D: a0 + d, a: a0, z: z / RAP.sr });
+    const R = placeTake(clip, RAP.sr, -d, bl, { quiet: true, only: !!o.keep }); rapDraw();
+    if (R) $f('fpMsg').textContent = 'Press Play: your rap plays whole. Turn the knob to your rap’s tempo first. Early or late? ← → move it a slot, with Shift a hair (10 ms).';
+  }
+  // ← → while the panel is open: the whole rap, all bars, s seconds later against the grid. Same cuts, new nearest slots.
+  function rapNudge(s) {
+    save(); RAP.D -= s;
+    S.list.slice(0, typedN()).forEach((b, i) => { const tk = mine(barData(i)); if (!whole(tk)) return; tk.at += s;
+      const r = takeSlots(tk.sl.map(x => tk.at + x.s + 0.015), tk.sl.length, tk.bl, { pk: PK }); if (r.hits.length === tk.sl.length) { b.hits = r.hits; b.sub = r.sub; setHome(tk, r.hits, r.sub); } });
+    Object.assign(S, S.list[S.cur]); sel = null; parse(); save(); vput(); render(); rapDraw(); if (playing) play(false);
+  }
+  const rapClick = t => { rapPlace(voiceFrom(quietAt(RAP.data, RAP.sr, t - 0.15, t + 0.1) / RAP.sr)); if (playing) play(false); };
+  const rapRe = (o, ms) => { if (!rapOpen()) return; clearTimeout(rapT); rapT = setTimeout(() => { if (rapOpen()) rapPlace(RAP.at, o); }, ms); };
+  const rapFill = () => { if (rapOpen() && S.list.some((b, i) => { const x = i === S.cur ? S.text : b.text; return sylOf(x).length && !takes[x]; })) rapRe({ keep: true }, 700); };   // a bar typed or changed after loading
+  function rapDraw() {
+    const cv = $f('fpRapCv'), W = cv.clientWidth, H = cv.clientHeight || 64; if (!rapOpen() || !W) return;
+    const dpr = window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const cs = getComputedStyle($f('fp')), col = (n, d) => cs.getPropertyValue(n).trim() || d, fg = col('--fg', '#111'), mu = col('--muted', '#888'), ac = col('--accent', '#af0000');
+    const bl = barLen(), sp = RB * bl, d = RAP.data, sr = RAP.sr, X = t => (t - RAP.v) / sp * W, on = RAP.D != null, mid = H / 2 + 4, amp = H / 2 - 10, N = typedN();
+    if (on) {
+      g.fillStyle = ac; g.globalAlpha = 0.14; g.fillRect(X(RAP.a), 0, X(RAP.z) - X(RAP.a), H);
+      g.strokeStyle = mu; g.fillStyle = mu; g.font = '600 10px ' + col('--mono', 'monospace'); g.textBaseline = 'top';
+      for (let k = Math.ceil((RAP.v - RAP.D) / bl); RAP.D + k * bl < RAP.v + sp; k++) {
+        const x = Math.round(X(RAP.D + k * bl)) + 0.5; g.globalAlpha = 0.45; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+        if (k >= 0) { g.globalAlpha = 0.85; g.fillText(String(k + 1), x + 3, 3); }
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      const i0 = Math.max(0, Math.floor((RAP.v + x / W * sp) * sr)), i1 = Math.min(d.length, Math.floor((RAP.v + (x + 1) / W * sp) * sr)); if (i1 <= i0) continue;
+      let p = 0; for (let i = i0, st = Math.max(1, Math.floor((i1 - i0) / 64)); i < i1; i += st) { const v = Math.abs(d[i]); if (v > p) p = v; }
+      const t = RAP.v + x / W * sp, m = on && t >= RAP.a && t < RAP.z, hh = Math.max(0.6, Math.pow(p / RAP.pk, 0.75) * amp); g.fillStyle = m ? ac : fg; g.globalAlpha = m ? 0.9 : 0.35; g.fillRect(x, mid - hh, 1, hh * 2);
+    }
+    g.globalAlpha = 1;
+    $f('fpRapLab').textContent = on ? `Your rap: ${N} bar${N > 1 ? 's' : ''} from ${mmss(RAP.a)} · click where bar 1 starts` : 'Your rap · type your bar, then click where it starts';
+    $f('fpRapPrev').disabled = RAP.v <= 0; $f('fpRapNext').disabled = RAP.v + sp >= d.length / sr;
+  }
+  $f('fpRap').addEventListener('click', () => $f('fpRapF').click());
+  $f('fpRapF').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return; if (playing) halt();
+    if (f.size > 120e6) { $f('fpMsg').textContent = 'That file is over 120 MB. Export only the part you want to practise.'; return; }
+    $f('fpMsg').textContent = 'Reading your rap…';
+    try {
+      const b = await ac().decodeAudioData(await f.arrayBuffer()), m = new Float32Array(b.length);
+      for (let c = 0; c < b.numberOfChannels; c++) { const x = b.getChannelData(c); for (let i = 0; i < x.length; i++) m[i] += x[i] / b.numberOfChannels; }
+      rapUse(m, b.sampleRate);
+    } catch { $f('fpMsg').textContent = 'This browser can’t read that file. Export it as WAV or MP3 and try again.'; }
+    e.target.value = '';
+  });
+  $f('fpRapCv').addEventListener('click', e => { if (!RAP) return; const r = $f('fpRapCv').getBoundingClientRect(); rapClick(RAP.v + (e.clientX - r.left) / r.width * RB * barLen()); });
+  $f('fpRapPrev').addEventListener('click', () => { RAP.v = Math.max(0, RAP.v - RB / 2 * barLen()); rapDraw(); });
+  $f('fpRapNext').addEventListener('click', () => { RAP.v += RB / 2 * barLen(); rapDraw(); });
+  $f('fpRapDone').addEventListener('click', () => { $f('fpRapW').hidden = true; RAP = null; render(); });
+  if (window.ResizeObserver) new ResizeObserver(rapDraw).observe($f('fpRapW'));
   // ---- the beat under it (2026-11-15): the beat loaded on MetroBar, at its own tempo, 1-4 bars, then it rings on
   const hasBeat = () => typeof beatBuf !== 'undefined' && !!beatBuf;
   function beatUi() {
@@ -16742,9 +16957,10 @@ registerProcessor('fp-cap', FpCap);`;
   const take = el => { const i = barOf(el); if (i >= 0 && i !== S.cur) show(i); return i; };   // touching a bar makes it the current one
   const W = $f('fpBars');
   W.addEventListener('focusin', e => { if (e.target.classList.contains('fp-in')) take(e.target); });
-  W.addEventListener('input', e => { if (!e.target.classList.contains('fp-in')) return; take(e.target); S.text = e.target.value; sel = null; parse(); save(); linkPut(S.cur); render(); recUi(); });
+  W.addEventListener('input', e => { if (!e.target.classList.contains('fp-in')) return; take(e.target); S.text = e.target.value; sel = null; parse(); save(); linkPut(S.cur); render(); recUi(); rapFill(); });
   W.addEventListener('focusout', () => setTimeout(() => { if (fpDirty && !(document.activeElement && document.activeElement.classList.contains('fp-in'))) { const f = fpDirty === 'cur'; fpDirty = false; sync(f); } }, 0));
-  W.addEventListener('click', e => { const x = e.target.closest('.fp-bx'); if (x) delBar(barOf(x)); });
+  W.addEventListener('click', e => { const x = e.target.closest('.fp-bx'); if (x) delBar(barOf(x));
+    const b = e.target.closest('.fp-back'); if (b) { take(b); const tk = mine(barData(S.cur)); if (!whole(tk)) return; sel = null; setHome(tk, tk.h0, tk.sub0); vput(); S.sub = tk.sub0; setHits(tk.h0); } });
   let drag = null;
   W.addEventListener('pointerdown', e => {
     if (!e.target.closest('.fp-grid')) return;
@@ -16775,7 +16991,7 @@ registerProcessor('fp-cap', FpCap);`;
   function knobSet(v) {
     v = Math.round(Math.max(60, Math.min(200, v))); if (v === knVal()) return;   // 60-200, the main BPM's range
     if (beatMode()) { if (!LP) loopInit(); S.ft = v; anchor(LP.s); loopAt(LP.s, LP.n); wvDraw();   /* the loop keeps its start and its bar count; the bars get longer or shorter */ if (playing && run) { clearTimeout(knRe); knRe = setTimeout(() => { if (playing && run) play(false); }, 350); } } else { S.bpm = v; save(); if (typeof setBpm === 'function') setBpm(v); }   // Bennie 2026-12-05: the Practice tempo is MetroBar's tempo (top right, metronome, Fit)
-    knobShow(beatMode() ? Math.round(beatTempo()) : v, beatMode());
+    knobShow(beatMode() ? Math.round(beatTempo()) : v, beatMode()); rapRe({}, 250);
   }
   let kd = null;
   KN.addEventListener('pointerdown', e => {
@@ -16804,17 +17020,22 @@ registerProcessor('fp-cap', FpCap);`;
   $f('fpBpm').addEventListener('click', knobType);
   // and the other way: a BPM set anywhere else (− / +, Tap, Mic, a loaded beat) is the Practice tempo too (Bennie 2026-12-05)
   { const prevHook = window.mbBpmChanged;
-    window.mbBpmChanged = () => { if (prevHook) prevHook(); const v = bpm(); if (S.bpm === v) return; S.bpm = v; save(); if (!beatMode()) knobShow(v, false); };
+    window.mbBpmChanged = () => { if (prevHook) prevHook(); const v = bpm(); if (S.bpm === v) return; S.bpm = v; save(); if (!beatMode()) { knobShow(v, false); rapRe({}, 250); } };
     S.bpm = bpm(); }   // start in step with the main BPM (saved with the bar on the next change)
   const shift = d => { if (!S.hits.length) return; const a = S.hits.map(s => s + d); if (a[0] < -PK || a[a.length - 1] >= G()) return; setHits(a); };
-  $f('fpEarly').addEventListener('click', () => shift(-1)); $f('fpLate').addEventListener('click', () => shift(1));
+  const nudge = (e, d) => { if (rapOpen() && RAP.D != null) rapNudge(d * (e.shiftKey ? 0.01 : barLen() / 16)); else shift(d); };
+  $f('fpEarly').addEventListener('click', e => nudge(e, -1)); $f('fpLate').addEventListener('click', e => nudge(e, 1));
   // even start: the syllables from beat 1, one per 8th (16ths when they don't fit), the last stressed one pulled to the last beat
   $f('fpEven').addEventListener('click', () => {
     if (!syl.length) return; const L = analyseLine(S.text, fixes()); if (L.lay.sub !== S.sub) S.sub = L.lay.sub === 3 ? 3 : 4;
     if (L.lay.sub === 5) { const step = syl.length <= 8 ? 2 : 1; S.sub = 4; setHits(syl.map((_, k) => Math.min(k * step, G() - syl.length + k))); return; }
     load(L, true);
   });
-  $f('fpGridB').addEventListener('click', () => { const was = S.sub; S.sub = was === 4 ? 3 : 4; S.hits = S.hits.map(s => s < 0 ? s : Math.round(s * S.sub / was)); setHits(S.hits); if (playing) { halt(); play(false); } });
+  $f('fpGridB').addEventListener('click', () => { const was = S.sub, old = S.hits, tk = mine(barData(S.cur)); S.sub = was === 4 ? 3 : 4; const a = old.map(s => s < 0 ? s : Math.round(s * S.sub / was)), z = a.length - 1;
+    if (a.length <= G() + PK) { for (let i = 1; i <= z; i++) a[i] = Math.max(a[i], a[i - 1] + 1); for (let i = z; i >= 0; i--) a[i] = Math.min(a[i], G() - 1 - (z - i)); }   // two syllables on one slot: the later one moves on
+    S.hits = a;
+    if (whole(tk) && new Set(S.hits).size === old.length) { tk.home = tk.home.map((p, k) => (k < old.length && Math.abs(old[k] / was - p) < 1e-4 ? S.hits[k] / S.sub : p)); vput(); }   // another grid isn't a move: only syllables you moved stay moved
+    setHits(S.hits); if (playing) { halt(); play(false); } });
   $f('fpVoice').addEventListener('change', e => { S.voice = e.target.checked; save(); });
   $f('fpClick').addEventListener('change', e => { S.click = e.target.checked; save(); });
   $f('fpClear').addEventListener('click', () => { sel = null; setHits([]); });
@@ -16833,7 +17054,7 @@ registerProcessor('fp-cap', FpCap);`;
     if (!stay) $f('fp').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   sync(false);
-  return { load, play, halt, sync, linkPut, get state() { return S; }, get syl() { return syl; }, get take() { return takes[S.text] || null; }, get loop() { return LP && Object.assign({ ph: PH }, LP); }, show, addBar, delBar, _take: useTake, _beatTake: (data, sr, off) => placeTake(data, sr, off, barLen()), get locked() { return lockWhy(); }, get lastTake() { return lastTake; }, get _run() { return run && { first: run.first, bl: barLen(), lat: lat() }; } };
+  return { load, play, halt, sync, linkPut, get state() { return S; }, get syl() { return syl; }, get take() { return takes[S.text] || null; }, get loop() { return LP && Object.assign({ ph: PH }, LP); }, show, addBar, delBar, _take: useTake, _rap: rapUse, _rapAt: rapClick, get rap() { return RAP && { at: RAP.at, D: RAP.D, a: RAP.a, z: RAP.z }; }, runs: i => { const B = barData(i == null ? S.cur : i), tk = mine(B); return whole(tk) ? runsOf(tk, B) : null; }, _beatTake: (data, sr, off) => placeTake(data, sr, off, barLen()), get locked() { return lockWhy(); }, get lastTake() { return lastTake; }, get _run() { return run && { first: run.first, bl: barLen(), lat: lat() }; } };
 })();
 </script>
 <script>
